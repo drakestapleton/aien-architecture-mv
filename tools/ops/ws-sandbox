@@ -1,0 +1,407 @@
+#!/usr/bin/env python3
+"""ws-sandbox: Ephemeral, lease-bound execution sandbox for AI agents & reviews.
+
+Design principles:
+  - Zero duplicated .git/objects: uses detached linked worktrees from canonical
+    bare repos (~/git/<repo>.git or ~/interplane-store-owner/projects/<repo>/repo.git).
+  - Centralized shared build caches (~/cache/cargo-target, ~/cache/uv, ~/cache/pip)
+    so parallel agent runs do not duplicate gigabytes of build outputs.
+  - Lifecycle-bound (zero cron):
+      1. On launch: reaps any expired sandbox whose lease PID is dead (via Archive-on-Exit).
+      2. On launch: checks free disk GB and free inode percentage before allocating.
+      3. On exit (0, non-zero, SIGINT, SIGTERM): runs Archive-on-Exit automatically.
+         - Clean & pushed -> instant worktree removal (0 bytes kept).
+         - Unpushed commits or dirty files -> verified incremental bundle + .tar.zst
+           in ~/workspace-archive/, then immediate worktree removal.
+      4. In `review` mode: verifies exact HEAD SHA, runs reviewer, unconditionally
+         removes the ephemeral checkout on exit (no lingering review-* folders).
+"""
+
+from __future__ import annotations
+
+import argparse
+import json
+import os
+import re
+import shutil
+import signal
+import subprocess
+import sys
+import time
+from pathlib import Path
+
+HOME = Path.home()
+HERE = Path(__file__).resolve().parent
+WS_REAP = HERE / "ws-reap"
+
+DEFAULT_SANDBOX_ROOT = HOME / "sandboxes"
+DEFAULT_CACHE_ROOT = HOME / "cache"
+DEFAULT_GIT_ROOT = HOME / "git"
+DEFAULT_STORE_ROOT = HOME / "interplane-store-owner" / "projects"
+DEFAULT_ARCHIVE_ROOT = HOME / "workspace-archive"
+
+
+def pid_alive(pid: int) -> bool:
+    if pid <= 0:
+        return False
+    try:
+        os.kill(pid, 0)
+        return True
+    except ProcessLookupError:
+        return False
+    except PermissionError:
+        return True
+
+
+def check_admission(path: Path, min_free_gb: float, min_free_inodes_pct: float) -> tuple[bool, str]:
+    path.mkdir(parents=True, exist_ok=True)
+    st = os.statvfs(str(path))
+    free_gb = (st.f_bavail * st.f_frsize) / (1024 ** 3)
+    inodes_pct = (100.0 * st.f_favail / st.f_files) if st.f_files else 100.0
+    if free_gb < min_free_gb:
+        return (False, f"ADMISSION REFUSED: free disk {free_gb:.1f} GiB < floor {min_free_gb:.1f} GiB")
+    if inodes_pct < min_free_inodes_pct:
+        return (False, f"ADMISSION REFUSED: free inodes {inodes_pct:.1f}% < floor {min_free_inodes_pct:.1f}%")
+    return (True, f"free={free_gb:.1f} GiB, free_inodes={inodes_pct:.1f}%")
+
+
+def resolve_bare_repo(repo_arg: str, git_root: Path, store_root: Path) -> Path:
+    p = Path(repo_arg).expanduser()
+    if p.is_dir() and (p / "HEAD").is_file() and (p / "objects").is_dir():
+        return p.resolve()
+    name = repo_arg[:-4] if repo_arg.endswith(".git") else repo_arg
+    candidates = [
+        git_root / f"{name}.git",
+        git_root / f"{name}-mv.git",
+        store_root / name / "repo.git",
+        store_root / f"{name}-mv" / "repo.git",
+    ]
+    for c in candidates:
+        if c.is_dir() and (c / "HEAD").is_file():
+            return c.resolve()
+    raise FileNotFoundError(
+        f"Could not resolve bare repo '{repo_arg}' in {git_root} or {store_root}"
+    )
+
+
+def _chmod_retry(func, path, exc):
+    try:
+        p = Path(path)
+        if p.parent.exists():
+            os.chmod(p.parent, p.parent.stat().st_mode | 0o700)
+        if p.exists():
+            os.chmod(p, p.stat().st_mode | 0o700)
+        func(path)
+    except Exception:
+        raise exc
+
+
+def reap_single_sandbox(
+    sandbox_dir: Path,
+    lease_file: Path,
+    bare_repo: Path | None,
+    git_root: Path,
+    archive_root: Path,
+    mode: str = "run",
+) -> None:
+    try:
+        if sandbox_dir.exists():
+            if mode == "review":
+                # Review checkouts are read-only reflections of an existing commit; destroy directly
+                shutil.rmtree(sandbox_dir, onexc=_chmod_retry)
+                if bare_repo and bare_repo.is_dir():
+                    subprocess.run(
+                        ["git", "--git-dir", str(bare_repo), "worktree", "prune"],
+                        stdout=subprocess.DEVNULL,
+                        stderr=subprocess.DEVNULL,
+                    )
+            else:
+                # Delegate to ws-reap with min-age-days=0 so unpushed/dirty work is archived & verified first
+                res = subprocess.run(
+                    [
+                        sys.executable,
+                        str(WS_REAP),
+                        "--target",
+                        str(sandbox_dir),
+                        "--git-root",
+                        str(git_root),
+                        "--archive-root",
+                        str(archive_root),
+                        "--min-age-days",
+                        "0",
+                        "--apply",
+                    ],
+                    stdout=subprocess.PIPE,
+                    stderr=subprocess.PIPE,
+                    text=True,
+                )
+                if res.returncode != 0 or sandbox_dir.exists():
+                    print(
+                        f"WARN: ws-reap left {sandbox_dir} intact (rc={res.returncode}): {res.stderr.strip()}",
+                        file=sys.stderr,
+                    )
+                    return
+    finally:
+        if not sandbox_dir.exists():
+            lease_file.unlink(missing_ok=True)
+
+
+def reap_dead_leases(sandbox_root: Path, git_root: Path, archive_root: Path) -> int:
+    if not sandbox_root.is_dir():
+        return 0
+    reaped = 0
+    for lf in sorted(sandbox_root.glob("*.lease.json")):
+        try:
+            data = json.loads(lf.read_text(encoding="utf-8"))
+        except Exception:
+            continue
+        pid = int(data.get("pid", 0))
+        if pid_alive(pid):
+            continue
+        sb = Path(data.get("sandbox_dir", ""))
+        bare = Path(data["bare_repo"]) if data.get("bare_repo") else None
+        mode = data.get("mode", "run")
+        reap_single_sandbox(sb, lf, bare, git_root, archive_root, mode=mode)
+        if not lf.exists():
+            reaped += 1
+    return reaped
+
+
+def build_sandbox_env(sandbox_dir: Path, lease_file: Path, bare_repo: Path, cache_root: Path) -> dict[str, str]:
+    cargo_dir = cache_root / "cargo-target"
+    uv_dir = cache_root / "uv"
+    pip_dir = cache_root / "pip"
+    sccache_dir = cache_root / "sccache"
+    for d in (cargo_dir, uv_dir, pip_dir, sccache_dir):
+        d.mkdir(parents=True, exist_ok=True)
+    env = os.environ.copy()
+    env.setdefault("CARGO_TARGET_DIR", str(cargo_dir))
+    env.setdefault("UV_CACHE_DIR", str(uv_dir))
+    env.setdefault("PIP_CACHE_DIR", str(pip_dir))
+    env.setdefault("SCCACHE_DIR", str(sccache_dir))
+    env["WS_SANDBOX_DIR"] = str(sandbox_dir)
+    env["WS_SANDBOX_LEASE"] = str(lease_file)
+    env["WS_SANDBOX_REPO"] = str(bare_repo)
+    return env
+
+
+def run_in_sandbox(
+    mode: str,
+    repo_arg: str,
+    ref: str,
+    task: str,
+    cmd: list[str],
+    sandbox_root: Path,
+    cache_root: Path,
+    git_root: Path,
+    store_root: Path,
+    archive_root: Path,
+    min_free_gb: float,
+    min_free_inodes_pct: float,
+    expect_head: str | None = None,
+) -> int:
+    # 1. Reap any dead leases first (change-triggered, no cron)
+    reaped = reap_dead_leases(sandbox_root, git_root, archive_root)
+    if reaped:
+        print(f"[ws-sandbox] reaped {reaped} expired lease(s)", file=sys.stderr)
+
+    # 2. Admission check
+    ok, msg = check_admission(sandbox_root, min_free_gb, min_free_inodes_pct)
+    if not ok:
+        print(msg, file=sys.stderr)
+        return 2
+
+    if expect_head is not None:
+        if not re.fullmatch(r"[0-9a-f]{40}", expect_head):
+            print(f"FAIL: --head must be a 40-char lowercase hex SHA, got '{expect_head}'", file=sys.stderr)
+            return 2
+
+    # 3. Resolve canonical bare repo and create detached linked worktree
+    bare_repo = resolve_bare_repo(repo_arg, git_root, store_root)
+    slug = re.sub(r"[^A-Za-z0-9._-]+", "-", task or bare_repo.stem)[:40]
+    ts = time.strftime("%Y%m%dT%H%M%SZ", time.gmtime())
+    sb_name = f"{mode}-{slug}-{ts}-{os.getpid()}"
+    sandbox_dir = sandbox_root / sb_name
+    lease_file = sandbox_root / f"{sb_name}.lease.json"
+
+    wt_cmd = ["git", "--git-dir", str(bare_repo), "worktree", "add", "--detach", str(sandbox_dir), ref]
+    wt = subprocess.run(wt_cmd, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True)
+    if wt.returncode != 0:
+        print(f"FAIL: worktree add failed: {wt.stderr.strip()}", file=sys.stderr)
+        return 1
+
+    actual_head = subprocess.check_output(
+        ["git", "-C", str(sandbox_dir), "rev-parse", "HEAD"], text=True
+    ).strip()
+    if expect_head is not None and actual_head != expect_head:
+        shutil.rmtree(sandbox_dir, onexc=_chmod_retry)
+        subprocess.run(["git", "--git-dir", str(bare_repo), "worktree", "prune"], stderr=subprocess.DEVNULL)
+        print(f"FAIL: expected head {expect_head}, got {actual_head}", file=sys.stderr)
+        return 1
+
+    lease_data = {
+        "pid": os.getpid(),
+        "mode": mode,
+        "task": task,
+        "bare_repo": str(bare_repo),
+        "ref": ref,
+        "head": actual_head,
+        "sandbox_dir": str(sandbox_dir),
+        "started_utc": ts,
+    }
+    lease_file.write_text(json.dumps(lease_data, indent=2) + "\n", encoding="utf-8")
+
+    env = build_sandbox_env(sandbox_dir, lease_file, bare_repo, cache_root)
+    child: subprocess.Popen[bytes] | None = None
+
+    def _forward_sig(signum, _frame):
+        if child and child.poll() is None:
+            child.send_signal(signum)
+
+    old_int = signal.signal(signal.SIGINT, _forward_sig)
+    old_term = signal.signal(signal.SIGTERM, _forward_sig)
+
+    rc = 1
+    try:
+        child = subprocess.Popen(cmd, cwd=str(sandbox_dir), env=env)
+        rc = child.wait()
+    finally:
+        signal.signal(signal.SIGINT, old_int)
+        signal.signal(signal.SIGTERM, old_term)
+        reap_single_sandbox(
+            sandbox_dir=sandbox_dir,
+            lease_file=lease_file,
+            bare_repo=bare_repo,
+            git_root=git_root,
+            archive_root=archive_root,
+            mode=mode,
+        )
+    return rc
+
+
+def cmd_status(sandbox_root: Path, cache_root: Path, archive_root: Path) -> int:
+    ok, msg = check_admission(sandbox_root, 0.0, 0.0)
+    active = []
+    dead = []
+    if sandbox_root.is_dir():
+        for lf in sorted(sandbox_root.glob("*.lease.json")):
+            try:
+                d = json.loads(lf.read_text())
+            except Exception:
+                continue
+            (active if pid_alive(int(d.get("pid", 0))) else dead).append(d)
+    arch_rows = 0
+    orig_b = 0
+    arch_b = 0
+    idx = archive_root / "index.jsonl"
+    if idx.is_file():
+        for l in idx.read_text(errors="ignore").splitlines():
+            if not l.strip():
+                continue
+            arch_rows += 1
+            try:
+                r = json.loads(l)
+                orig_b += int(r.get("orig_bytes", 0))
+                arch_b += int(r.get("arch_bytes", 0))
+            except Exception:
+                pass
+    print(f"Disk/Inodes : {msg}")
+    print(f"Sandboxes   : active={len(active)}, dead_unreaped={len(dead)} (root={sandbox_root})")
+    for d in active:
+        print(f"  ACTIVE pid={d['pid']} mode={d['mode']} task={d['task']} dir={d['sandbox_dir']}")
+    for d in dead:
+        print(f"  DEAD   pid={d['pid']} mode={d['mode']} task={d['task']} dir={d['sandbox_dir']}")
+    ratio = (orig_b / arch_b) if arch_b else 0.0
+    print(
+        f"Archive     : {arch_rows} records, {orig_b/1e9:.2f} GB -> {arch_b/1e9:.3f} GB "
+        f"(ratio={ratio:.1f}x, net={(orig_b-arch_b)/1e9:.2f} GB, root={archive_root})"
+    )
+    print(f"Shared cache: {cache_root}")
+    return 0
+
+
+def main(argv: list[str] | None = None) -> int:
+    ap = argparse.ArgumentParser(description="Ephemeral lease-bound sandbox launcher.")
+    ap.add_argument("--sandbox-root", default=str(DEFAULT_SANDBOX_ROOT))
+    ap.add_argument("--cache-root", default=str(DEFAULT_CACHE_ROOT))
+    ap.add_argument("--git-root", default=str(DEFAULT_GIT_ROOT))
+    ap.add_argument("--store-root", default=str(DEFAULT_STORE_ROOT))
+    ap.add_argument("--archive-root", default=str(DEFAULT_ARCHIVE_ROOT))
+    sub = ap.add_subparsers(dest="subcmd", required=True)
+
+    p_run = sub.add_parser("run", help="Run a command in an ephemeral worktree with Archive-on-Exit.")
+    p_run.add_argument("--repo", required=True, help="Repo name in ~/git or path to bare repo.")
+    p_run.add_argument("--ref", default="HEAD", help="Branch, tag, or commit SHA (default HEAD).")
+    p_run.add_argument("--task", default="task", help="Short label for sandbox & archive.")
+    p_run.add_argument("--min-free-gb", type=float, default=50.0)
+    p_run.add_argument("--min-free-inodes-pct", type=float, default=5.0)
+    p_run.add_argument("cmd", nargs=argparse.REMAINDER, help="Command after --")
+
+    p_rev = sub.add_parser("review", help="Run a read-only exact-head review checkout, deleted on exit.")
+    p_rev.add_argument("--repo", required=True)
+    p_rev.add_argument("--head", required=True, help="Exact commit SHA to verify and check out.")
+    p_rev.add_argument("--task", default="review")
+    p_rev.add_argument("--min-free-gb", type=float, default=50.0)
+    p_rev.add_argument("--min-free-inodes-pct", type=float, default=5.0)
+    p_rev.add_argument("cmd", nargs=argparse.REMAINDER, help="Command after --")
+
+    sub.add_parser("reap-dead", help="Archive and remove any sandboxes whose lease PID died.")
+    sub.add_parser("status", help="Show sandbox leases, archive count, and disk/inode headroom.")
+
+    args = ap.parse_args(argv)
+    sb_root = Path(args.sandbox_root).expanduser().resolve()
+    cache_root = Path(args.cache_root).expanduser().resolve()
+    git_root = Path(args.git_root).expanduser().resolve()
+    store_root = Path(args.store_root).expanduser().resolve()
+    arch_root = Path(args.archive_root).expanduser().resolve()
+
+    if args.subcmd == "status":
+        return cmd_status(sb_root, cache_root, arch_root)
+    if args.subcmd == "reap-dead":
+        n = reap_dead_leases(sb_root, git_root, arch_root)
+        print(f"Reaped {n} dead sandbox(es).")
+        return 0
+
+    cmd = list(args.cmd)
+    if cmd and cmd[0] == "--":
+        cmd = cmd[1:]
+    if not cmd:
+        print("FAIL: missing command after --", file=sys.stderr)
+        return 2
+
+    if args.subcmd == "run":
+        return run_in_sandbox(
+            mode="run",
+            repo_arg=args.repo,
+            ref=args.ref,
+            task=args.task,
+            cmd=cmd,
+            sandbox_root=sb_root,
+            cache_root=cache_root,
+            git_root=git_root,
+            store_root=store_root,
+            archive_root=arch_root,
+            min_free_gb=args.min_free_gb,
+            min_free_inodes_pct=args.min_free_inodes_pct,
+        )
+    if args.subcmd == "review":
+        return run_in_sandbox(
+            mode="review",
+            repo_arg=args.repo,
+            ref=args.head,
+            task=args.task,
+            cmd=cmd,
+            sandbox_root=sb_root,
+            cache_root=cache_root,
+            git_root=git_root,
+            store_root=store_root,
+            archive_root=arch_root,
+            min_free_gb=args.min_free_gb,
+            min_free_inodes_pct=args.min_free_inodes_pct,
+            expect_head=args.head,
+        )
+    return 2
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

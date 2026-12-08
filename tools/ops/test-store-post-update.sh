@@ -17,7 +17,7 @@ cp "$here/store-post-update" "$H/.local/lib/store-hooks/post-update"
 printf '[includeIf "gitdir:~/git/"]\n\tpath = .config/git/store.inc\n[user]\n\tname = t\n\temail = t@t\n[init]\n\tdefaultBranch = main\n' > "$H/.gitconfig"
 printf '[core]\n\thooksPath = %s/.local/lib/store-hooks\n' "$H" > "$H/.config/git/store.inc"
 # stand-ins: each records its arguments, every GIT_ variable it can see, and its working folder
-for f in spark-cleanup disk-alarm; do
+for f in spark-cleanup ws-sandbox disk-alarm; do
   printf '#!/bin/sh\n[ -f "%s/%s.fail" ] && exit 9\nprintf "%%s|%%s|%%s\\n" "$*" "$(env | grep -c "^GIT_")" "$(pwd)" >> "%s/%s.calls"\n' \
     "$T" "$f" "$T" "$f" > "$H/.local/bin/$f"
 done
@@ -37,11 +37,12 @@ push() { n=$((n + 1)); git -C "$T/w" commit -q --allow-empty -m "c$n"; git -C "$
 lines() { local i=0; while [ "$i" -lt 100 ]; do [ "$(cat "$T/$1.calls" 2>/dev/null | wc -l)" -ge "$2" ] && break; sleep 0.1; i=$((i + 1)); done
   cat "$T/$1.calls" 2>/dev/null | wc -l; }
 
-# 1. a landing on a store repository: sync, spark-cleanup --landed NAME, then disk-alarm --quiet; no GIT_ variable leaks
+# 1. a landing on a store repository: sync, spark-cleanup --landed NAME, ws-sandbox reap-dead, then disk-alarm --quiet; no GIT_ variable leaks
 push "$H/git/alpha.git"; r=$?
-[ "$r" = 0 ] && [ "$(lines spark-cleanup 1)" = 1 ] && [ "$(lines disk-alarm 1)" = 1 ] &&
+[ "$r" = 0 ] && [ "$(lines spark-cleanup 1)" = 1 ] && [ "$(lines ws-sandbox 1)" = 1 ] && [ "$(lines disk-alarm 1)" = 1 ] &&
   grep -qx 'alpha' "$T/sync.calls" && grep -qx -- '--landed alpha|0|/' "$T/spark-cleanup.calls" &&
-  grep -qx -- '--quiet|0|/' "$T/disk-alarm.calls" && ok "landing runs sync, spark-cleanup --landed, disk-alarm" ||
+  grep -qx -- 'reap-dead|0|/' "$T/ws-sandbox.calls" &&
+  grep -qx -- '--quiet|0|/' "$T/disk-alarm.calls" && ok "landing runs sync, spark-cleanup --landed, ws-sandbox reap-dead, disk-alarm" ||
   bad "landing (push $r): $(cat "$T"/*.calls 2>/dev/null | tr '\n' ' ')"
 
 # 2. a repository in a nested store folder, created after the install, gets the hook with no step of its own
