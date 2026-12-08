@@ -1,12 +1,17 @@
 #!/usr/bin/env python3
 """ws-restore: Restore a checkout archived by ws-reap / ws-sandbox.
 
-Verifies every recorded SHA-256 checksum in meta.json before restoring:
+Verifies every SHA-256 checksum in meta.json AND requires every artifact file
+in the archive directory to be covered by meta.json checksums before restoring:
+  - Rejects any tar member with absolute path or `..` traversal (raw bytes).
   - If incremental_bundle + base_repo: clones base_repo and fetches repo.bundle.
   - Else if standalone repo.bundle: clones repo.bundle directly.
   - Checks out the original HEAD commit.
   - Extracts dirty.tar.zst (if present) on top of the checkout.
   - Or for dangling worktrees: extracts dangling.tar.zst directly.
+
+Host adapter (Python 3, git, tar, zstd). Omega successor: replace once seeded
+Omega covers zstd framing and git invocation.
 """
 
 from __future__ import annotations
@@ -17,6 +22,8 @@ import json
 import subprocess
 import sys
 from pathlib import Path
+
+ARTIFACT_NAMES = ("repo.bundle", "dirty.tar.zst", "dangling.tar.zst", "tracked.patch.zst")
 
 
 def sha256_file(path: Path) -> str:
@@ -37,20 +44,22 @@ def run(cmd: list[str]) -> None:
 
 
 def check_tar_safe(tar_path: Path) -> None:
+    """Inspect tar member names as raw bytes (supports non-UTF-8 filenames safely)."""
     res = subprocess.run(
         ["tar", "--zstd", "-tf", str(tar_path)],
         stdout=subprocess.PIPE,
         stderr=subprocess.PIPE,
-        text=True,
     )
     if res.returncode != 0:
-        raise RuntimeError(f"tar list failed ({tar_path}): {res.stderr.strip()}")
-    for line in res.stdout.splitlines():
-        p = line.strip()
+        raise RuntimeError(
+            f"tar list failed ({tar_path}): {res.stderr.decode('utf-8', errors='replace').strip()}"
+        )
+    for raw_line in res.stdout.splitlines():
+        p = raw_line.strip()
         if not p:
             continue
-        if p.startswith("/") or ".." in Path(p).parts:
-            raise RuntimeError(f"unsafe path in tar archive ({tar_path}): {p}")
+        if p.startswith(b"/") or b".." in p.split(b"/"):
+            raise RuntimeError(f"unsafe path in tar archive ({tar_path}): {p!r}")
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -70,9 +79,19 @@ def main(argv: list[str] | None = None) -> int:
         return 1
 
     meta = json.loads(meta_path.read_text(encoding="utf-8"))
+    checksums = meta.get("checksums")
+    if not isinstance(checksums, dict):
+        print(f"FAIL: invalid checksums map in {meta_path}", file=sys.stderr)
+        return 1
 
-    # 1. Verify all SHA-256 checksums before restoring
-    for fname, expected in meta.get("checksums", {}).items():
+    # 1a. Require every artifact file present in arch to have a recorded checksum
+    for aname in ARTIFACT_NAMES:
+        if (arch / aname).is_file() and aname not in checksums:
+            print(f"FAIL: unverified artifact {aname} missing from meta.json checksums", file=sys.stderr)
+            return 1
+
+    # 1b. Verify all recorded SHA-256 checksums before restoring
+    for fname, expected in checksums.items():
         fpath = arch / fname
         if not fpath.is_file():
             print(f"FAIL: missing archived file {fpath}", file=sys.stderr)
@@ -101,7 +120,6 @@ def main(argv: list[str] | None = None) -> int:
         if bundle.is_file():
             run(["git", "-C", str(dest), "fetch", "-q", str(bundle), "+refs/*:refs/archived/*"])
         if head:
-            # Ensure head is fetched if it was only on HEAD in bundle
             chk = subprocess.run(
                 ["git", "-C", str(dest), "cat-file", "-e", f"{head}^{{commit}}"],
                 stdout=subprocess.DEVNULL,
@@ -126,10 +144,9 @@ def main(argv: list[str] | None = None) -> int:
         if head:
             run(["git", "-C", str(dest), "checkout", "-q", "--detach", head])
     else:
-        # Unborn HEAD / dirty-only repo
         dest.mkdir(parents=True, exist_ok=False)
 
-    # 4. Restore dirty/untracked files on top
+    # 4. Restore dirty/untracked/non-build ignored files on top
     dirty_tar = arch / "dirty.tar.zst"
     if dirty_tar.is_file():
         check_tar_safe(dirty_tar)

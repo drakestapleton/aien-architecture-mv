@@ -1,15 +1,22 @@
 #!/usr/bin/env python3
 """ws-reap: Archive-on-Exit workspace reaper.
 
-Safely reclaims stale git clones and worktrees without losing unpushed commits
-or uncommitted source files. Before deleting any non-clean/unstored checkout:
-  1. Verifies it is not protected, active, claimed, locked, or recently modified.
-  2. Archives any unpushed/local git refs into a verified git bundle.
-  3. Archives any uncommitted/untracked non-build files into a verified .tar.zst.
-  4. Records checksums and metadata into ~/workspace-archive/index.jsonl.
-  5. Only after archive verification succeeds, removes the working tree and
-     prunes linked worktree metadata.
+Safely reclaims stale git clones and worktrees without losing unpushed commits,
+uncommitted source files, non-UTF-8 filenames, or non-build git-ignored files.
+Before deleting any non-clean/unstored checkout:
+  1. Verifies it is not protected, active (re-checked right before removal via
+     /proc/*/cwd, exe, cmdline, and fd), claimed, locked, nested-git, or recent
+     (full tree mtime check, skipping .git/objects).
+  2. Archives any unpushed/local git refs into a verified incremental git bundle.
+  3. Archives all modified, untracked, and non-build git-ignored files (using
+     lossless raw-bytes paths) into a .tar.zst verified with `tar --zstd -d`.
+  4. Records SHA-256 checksums and metadata into meta.json and a locked
+     index.jsonl row under ~/workspace-archive/.
+  5. Only after verification succeeds and a final active-process check passes,
+     removes the working tree and prunes linked worktree metadata.
 
+Host adapter (Python 3, git, tar, zstd). Omega successor: replace once seeded
+Omega covers directory traversal, process inspection, and zstd/bundle framing.
 Dry-run by default; pass --apply to actually archive and remove.
 """
 
@@ -27,15 +34,22 @@ import sys
 import tempfile
 import time
 from pathlib import Path
-from typing import Iterable
 
 HOME = Path.home()
 DEFAULT_GIT_ROOT = HOME / "git"
 DEFAULT_ARCHIVE_ROOT = HOME / "workspace-archive"
-DEFAULT_CLAIMS_FILE = Path(os.environ.get("WS_REAP_CLAIMS", str(HOME / "handoffs" / "hive" / "CLAIMS.md")))
-DEFAULT_BOARD_FILE = Path(os.environ.get("WS_REAP_BOARD", str(HOME / "handoffs" / "BOARD.md")))
-DEFAULT_LOCAL_BIN = Path(os.environ.get("WS_REAP_LOCAL_BIN", str(HOME / ".local" / "bin")))
-DEFAULT_AGENTS_MD = Path(os.environ.get("WS_REAP_AGENTS_MD", str(HOME / "AGENTS.md")))
+DEFAULT_CLAIMS_FILE = Path(
+    os.environ.get("WS_REAP_CLAIMS", str(HOME / "handoffs" / "hive" / "CLAIMS.md"))
+)
+DEFAULT_BOARD_FILE = Path(
+    os.environ.get("WS_REAP_BOARD", str(HOME / "handoffs" / "BOARD.md"))
+)
+DEFAULT_LOCAL_BIN = Path(
+    os.environ.get("WS_REAP_LOCAL_BIN", str(HOME / ".local" / "bin"))
+)
+DEFAULT_AGENTS_MD = Path(
+    os.environ.get("WS_REAP_AGENTS_MD", str(HOME / "AGENTS.md"))
+)
 
 # Top-level infrastructure directories that are NEVER reaped.
 HARD_PROTECTED_PREFIXES = (
@@ -57,22 +71,20 @@ HARD_PROTECTED_PREFIXES = (
     HOME / "radicle-storage-frozen",
 )
 
-# Regenerable build/cache directories excluded from dirty-file archives.
-BUILD_EXCLUDES = {
+# Only GIT-IGNORED entries matching these regenerable cache names (and holding
+# zero nested git repositories) may be excluded from dirty.tar.zst.
+# Tracked and untracked (non-ignored) files are NEVER excluded.
+IGNORED_BUILD_DIRS = {
     "target",
     "node_modules",
-    ".venv",
-    "venv",
     "__pycache__",
     ".pytest_cache",
     ".mypy_cache",
     ".ruff_cache",
-    ".lake",
-    ".cargo",
-    "dist",
-    "build",
     "CMakeFiles",
 }
+
+IGNORED_BUILD_SUFFIXES = (".o", ".d", ".pyc", ".pyo")
 
 
 def sha256_file(path: Path) -> str:
@@ -107,6 +119,23 @@ def run_cmd(
     )
 
 
+def run_cmd_bytes(
+    cmd: list[str],
+    cwd: Path | None = None,
+    timeout: int = 120,
+) -> subprocess.CompletedProcess[bytes]:
+    env = os.environ.copy()
+    env["GIT_OPTIONAL_LOCKS"] = "0"
+    return subprocess.run(
+        cmd,
+        cwd=str(cwd) if cwd else None,
+        env=env,
+        stdout=subprocess.PIPE,
+        stderr=subprocess.PIPE,
+        timeout=timeout,
+    )
+
+
 def get_dir_size_bytes(path: Path) -> int:
     try:
         out = subprocess.check_output(
@@ -117,15 +146,31 @@ def get_dir_size_bytes(path: Path) -> int:
         return 0
 
 
-def collect_active_proc_paths() -> set[Path]:
-    """Collect paths referenced by any running process's cwd, exe, or cmdline."""
+def append_index_row(archive_root: Path, row: dict) -> None:
+    archive_root.mkdir(parents=True, exist_ok=True)
+    index_path = archive_root / "index.jsonl"
+    with index_path.open("a", encoding="utf-8") as idx:
+        fcntl.flock(idx.fileno(), fcntl.LOCK_EX)
+        try:
+            idx.write(json.dumps(row) + "\n")
+            idx.flush()
+        finally:
+            fcntl.flock(idx.fileno(), fcntl.LOCK_UN)
+
+
+def collect_active_proc_paths(extra_skip_pids: set[int] | None = None) -> set[Path]:
+    """Collect paths referenced by any running process's cwd, exe, fd, or cmdline."""
     active: set[Path] = set()
     proc = Path("/proc")
     if not proc.is_dir():
         return active
     skip_pids = {os.getpid(), os.getppid()}
+    if extra_skip_pids:
+        skip_pids |= extra_skip_pids
     home_str = str(HOME)
-    rx = re.compile(re.escape(home_str) + r"/(?:work|workspace)/[A-Za-z0-9._/@:+-]+")
+    rx = re.compile(
+        re.escape(home_str) + r"/(?:work|workspace|sandboxes)/[A-Za-z0-9._/@:+-]+"
+    )
     for entry in proc.iterdir():
         if not entry.name.isdigit():
             continue
@@ -138,8 +183,26 @@ def collect_active_proc_paths() -> set[Path]:
                 active.add(target)
             except OSError:
                 pass
+        fd_dir = entry / "fd"
         try:
-            raw = (entry / "cmdline").read_bytes().replace(b"\x00", b" ").decode("utf-8", errors="ignore")
+            for fd in fd_dir.iterdir():
+                try:
+                    raw_link = os.readlink(fd)
+                    if home_str in raw_link:
+                        # Strip trailing " (deleted)" suffix if present
+                        clean_link = raw_link[:-10] if raw_link.endswith(" (deleted)") else raw_link
+                        active.add(Path(clean_link).resolve())
+                except OSError:
+                    pass
+        except OSError:
+            pass
+        try:
+            raw = (
+                (entry / "cmdline")
+                .read_bytes()
+                .replace(b"\x00", b" ")
+                .decode("utf-8", errors="ignore")
+            )
             if home_str in raw:
                 for m in rx.finditer(raw):
                     active.add(Path(m.group(0)).resolve())
@@ -148,10 +211,17 @@ def collect_active_proc_paths() -> set[Path]:
     return active
 
 
+def path_held_by_active_proc(resolved: Path, active_procs: set[Path]) -> Path | None:
+    for ap in active_procs:
+        if ap == resolved or resolved in ap.parents:
+            return ap
+    return None
+
+
 def collect_referenced_paths(local_bin: Path, agents_md: Path) -> set[Path]:
     refs: set[Path] = set()
     home_pat = re.escape(str(HOME))
-    rx = re.compile(r"(?:~|" + home_pat + r")/(work|workspace)/([A-Za-z0-9._-]+)")
+    rx = re.compile(r"(?:~|" + home_pat + r")/(work|workspace|sandboxes)/([A-Za-z0-9._-]+)")
     files: list[Path] = []
     if agents_md.is_file():
         files.append(agents_md)
@@ -170,7 +240,6 @@ def collect_referenced_paths(local_bin: Path, agents_md: Path) -> set[Path]:
             continue
         for m in rx.finditer(txt):
             root, name = m.group(1), m.group(2)
-            # Skip prefix patterns like "review-"
             if name.endswith("-"):
                 continue
             refs.add((HOME / root / name).resolve())
@@ -178,24 +247,29 @@ def collect_referenced_paths(local_bin: Path, agents_md: Path) -> set[Path]:
 
 
 def collect_claimed_tokens(claims_file: Path, board_file: Path) -> set[str]:
-    """Return path-like tokens mentioned in active/recent CLAIM lines."""
+    """Return path-like tokens mentioned in active CLAIM lines across the full files."""
     tokens: set[str] = set()
     home_pat = re.escape(str(HOME))
-    rx_path = re.compile(r"(?:~|" + home_pat + r")/(?:work|workspace)/[A-Za-z0-9._/-]+")
+    rx_path = re.compile(
+        r"(?:~|" + home_pat + r")/(?:work|workspace|sandboxes)/[A-Za-z0-9._/-]+"
+    )
+    rx_release = re.compile(r"\|\s*release(?:d)?\s*\|", re.IGNORECASE)
+    rx_claim = re.compile(r"(?:\|\s*claim\s*\||\bclaim\b|\|\s*active\s*\|)", re.IGNORECASE)
     for f in (claims_file, board_file):
         if not f.is_file():
             continue
         try:
-            lines = f.read_text(errors="ignore").splitlines()[-400:]
+            lines = f.read_text(errors="ignore").splitlines()
         except OSError:
             continue
         for line in lines:
-            low = line.lower()
-            if "released" in low or "| release |" in low:
+            if rx_release.search(line):
                 continue
-            if "claim" in low or "| active |" in low:
+            if rx_claim.search(line):
                 for m in rx_path.finditer(line):
-                    raw = m.group(0).replace("~", str(HOME))
+                    raw = m.group(0)
+                    if raw.startswith("~"):
+                        raw = str(HOME) + raw[1:]
                     tokens.add(os.path.normpath(raw))
     return tokens
 
@@ -213,52 +287,51 @@ def collect_bare_repo_names(git_root: Path) -> set[str]:
     return names
 
 
-def build_bare_commit_checker(git_root: Path) -> list[Path]:
-    if not git_root.is_dir():
-        return []
-    return sorted(
-        p for p in git_root.iterdir() if p.is_dir() and p.name.endswith(".git")
-    )
-
-
 def latest_activity_mtime(repo_dir: Path) -> float:
-    """Check top-level and key .git metadata mtimes (fast, avoids deep walk)."""
+    """Walk the full checkout tree (skipping .git/objects) to find newest mtime."""
     newest = 0.0
-    candidates = [repo_dir]
+    try:
+        st = repo_dir.lstat()
+        newest = st.st_mtime
+    except OSError:
+        return newest
+
     dot_git = repo_dir / ".git"
-    if dot_git.is_dir():
-        candidates.extend(
-            [
-                dot_git,
-                dot_git / "HEAD",
-                dot_git / "index",
-                dot_git / "FETCH_HEAD",
-                dot_git / "logs" / "HEAD",
-            ]
-        )
-    elif dot_git.is_file():
-        candidates.append(dot_git)
+    if dot_git.is_file():
         try:
             line = dot_git.read_text(errors="ignore").strip()
             if line.startswith("gitdir:"):
                 gd = Path(line.split(":", 1)[1].strip())
                 if not gd.is_absolute():
                     gd = (repo_dir / gd).resolve()
-                candidates.extend([gd / "HEAD", gd / "index", gd / "logs" / "HEAD"])
+                for c in (gd / "HEAD", gd / "index", gd / "logs" / "HEAD"):
+                    try:
+                        mt = c.lstat().st_mtime
+                        if mt > newest:
+                            newest = mt
+                    except OSError:
+                        pass
         except OSError:
             pass
-    try:
-        for child in repo_dir.iterdir():
-            candidates.append(child)
-    except OSError:
-        pass
-    for c in candidates:
+
+    for cur, dirs, files in os.walk(repo_dir, followlinks=False):
+        cur_p = Path(cur)
+        # Skip immutable git object store for speed; inspect everything else including src/
+        if cur_p.name == ".git" and cur_p.parent == repo_dir:
+            dirs[:] = [d for d in dirs if d != "objects"]
         try:
-            st = c.lstat()
-            if st.st_mtime > newest:
-                newest = st.st_mtime
+            mt = cur_p.lstat().st_mtime
+            if mt > newest:
+                newest = mt
         except OSError:
             pass
+        for fname in files:
+            try:
+                mt = (cur_p / fname).lstat().st_mtime
+                if mt > newest:
+                    newest = mt
+            except OSError:
+                pass
     return newest
 
 
@@ -289,7 +362,6 @@ def worktree_parent_repo(repo_dir: Path) -> Path | None:
         gd = Path(line.split(":", 1)[1].strip())
         if not gd.is_absolute():
             gd = (repo_dir / gd).resolve()
-        # Typical layout: <common_dir>/worktrees/<name>
         if gd.parent.name == "worktrees":
             return gd.parent.parent
     except OSError:
@@ -318,9 +390,7 @@ def is_main_clone(repo_dir: Path, bare_names: set[str]) -> bool:
         return False
     if not (repo_dir / ".git").is_dir():
         return False
-    if repo_dir.name in bare_names:
-        return True
-    return False
+    return repo_dir.name in bare_names
 
 
 def check_protected(
@@ -332,9 +402,9 @@ def check_protected(
     extra_protect: set[Path],
     allow_main_clones: bool = False,
 ) -> str | None:
-    resolved = path.resolve()
     if path.is_symlink():
         return "symlink"
+    resolved = path.resolve()
     for p in HARD_PROTECTED_PREFIXES:
         pr = p.resolve()
         if resolved == pr or pr in resolved.parents or resolved in pr.parents:
@@ -343,9 +413,9 @@ def check_protected(
         pr = p.resolve()
         if resolved == pr or pr in resolved.parents:
             return f"explicit-protect ({p})"
-    for ap in active_procs:
-        if ap == resolved or resolved in ap.parents:
-            return f"active-process ({ap})"
+    ap = path_held_by_active_proc(resolved, active_procs)
+    if ap is not None:
+        return f"active-process ({ap})"
     for rp in referenced:
         if resolved == rp or rp in resolved.parents:
             return f"referenced-by-tool ({rp.name})"
@@ -386,7 +456,7 @@ def get_root_commit_map(git_root: Path) -> dict[str, Path]:
 
 
 def find_matching_bare_repo(repo_dir: Path, git_root: Path) -> Path | None:
-    """Best-effort match to ~/git/<name>.git via worktree parent, origin URL, or root commit."""
+    """Match to ~/git/<name>.git via worktree parent, origin URL, alternates, or root commit."""
     wt_parent = worktree_parent_repo(repo_dir)
     if wt_parent and wt_parent.is_dir():
         wp = wt_parent.resolve()
@@ -405,7 +475,15 @@ def find_matching_bare_repo(repo_dir: Path, git_root: Path) -> Path | None:
             cand = git_root / tail
             if cand.is_dir():
                 return cand.resolve()
-    # Fallback: match by root commit against ~/git/*.git (handles clones of clones)
+    # Check alternates (covers --shared sandboxes)
+    alt_file = repo_dir / ".git" / "objects" / "info" / "alternates"
+    if alt_file.is_file():
+        for line in alt_file.read_text(errors="ignore").splitlines():
+            p = Path(line.strip())
+            if p.name == "objects" and p.parent.is_dir():
+                cand = p.parent.resolve()
+                if str(cand).startswith(str(git_root.resolve())):
+                    return cand
     rc = run_cmd(
         ["git", "-C", str(repo_dir), "rev-list", "--max-parents=0", "HEAD"],
         timeout=15,
@@ -426,7 +504,9 @@ def get_bare_tips(bare_repo: Path) -> set[str]:
     if bare_repo not in _BARE_TIPS_CACHE:
         r = run_cmd(["git", "-C", str(bare_repo), "for-each-ref", "--format=%(objectname)"])
         if r.returncode == 0:
-            _BARE_TIPS_CACHE[bare_repo] = {x.strip() for x in r.stdout.splitlines() if x.strip()}
+            _BARE_TIPS_CACHE[bare_repo] = {
+                x.strip() for x in r.stdout.splitlines() if x.strip()
+            }
         else:
             _BARE_TIPS_CACHE[bare_repo] = set()
     return _BARE_TIPS_CACHE[bare_repo]
@@ -456,7 +536,6 @@ def all_refs_present_in_bare(repo_dir: Path, bare_repo: Path | None) -> tuple[bo
     remaining = [s for s in shas if s not in bare_tips]
     if not remaining:
         return (True, [])
-    # Fast filter: reject shas that don't even exist as objects in bare_repo (1 subprocess)
     chk = subprocess.run(
         ["git", "-C", str(bare_repo), "cat-file", "--batch-check=%(objectname) %(objecttype)"],
         input="\n".join(remaining) + "\n",
@@ -473,7 +552,6 @@ def all_refs_present_in_bare(repo_dir: Path, bare_repo: Path | None) -> tuple[bo
     missing = [s for s in remaining if s not in present_in_odb]
     if missing:
         return (False, missing)
-    # Every sha exists in bare_repo ODB; verify reachability from at least one ref
     for sha in remaining:
         bchk = run_cmd(["git", "-C", str(bare_repo), "branch", "--contains", sha])
         if bchk.returncode == 0 and bchk.stdout.strip():
@@ -485,19 +563,76 @@ def all_refs_present_in_bare(repo_dir: Path, bare_repo: Path | None) -> tuple[bo
     return (len(missing) == 0, missing)
 
 
-def is_build_path(rel: str) -> bool:
-    p = Path(rel)
-    for part in p.parts:
-        if part in BUILD_EXCLUDES or part.startswith("build-"):
+def dir_contains_git_repo(path_b: bytes) -> bool:
+    for cur, dirs, files in os.walk(path_b, followlinks=False):
+        if b".git" in dirs or b".git" in files:
             return True
-    if p.suffix in (".o", ".d", ".pyc", ".pyo", ".a"):
-        return True
+        # Bare repo heuristic: HEAD + objects/ + refs/
+        if b"HEAD" in files and b"objects" in dirs and b"refs" in dirs:
+            return True
     return False
 
 
-def collect_dirty_files(repo_dir: Path) -> tuple[list[str], str]:
-    """Return (relative paths of dirty/untracked non-build files, raw status output)."""
-    st = run_cmd(
+def is_regenerable_ignored_entry(repo_dir_b: bytes, rel_b: bytes) -> bool:
+    """Only git-ignored entries that are known regenerable build caches and contain
+    no nested git repository may be skipped."""
+    rel_clean = rel_b.rstrip(b"/")
+    rel_str = os.fsdecode(rel_clean)
+    parts = Path(rel_str).parts
+    full_b = os.path.join(repo_dir_b, rel_clean)
+
+    # Never exclude anything containing a nested git repo
+    if os.path.isdir(full_b) and not os.path.islink(full_b):
+        if dir_contains_git_repo(full_b):
+            return False
+
+    # Check known regenerable build cache directories
+    if parts:
+        # e.g. target/, node_modules/, __pycache__/, .lake/build/
+        if parts[-1] in IGNORED_BUILD_DIRS or any(p in IGNORED_BUILD_DIRS for p in parts):
+            return True
+        if len(parts) >= 2 and parts[-2] == ".lake" and parts[-1] == "build":
+            return True
+        if ".lake" in parts:
+            idx = parts.index(".lake")
+            if idx + 1 < len(parts) and parts[idx + 1] == "build":
+                return True
+
+    # Single ignored build object/dep files
+    if not os.path.isdir(full_b) and rel_str.endswith(IGNORED_BUILD_SUFFIXES):
+        return True
+
+    return False
+
+
+def find_nested_git_repos(repo_dir: Path) -> list[str]:
+    """Scan the entire tree (including build/target/.lake) for any nested git repo."""
+    nested: list[str] = []
+    repo_b = os.fsencode(repo_dir)
+    for cur, dirs, files in os.walk(repo_b, followlinks=False):
+        if cur == repo_b:
+            dirs[:] = [d for d in dirs if d != b".git"]
+            continue
+        if b".git" in dirs or b".git" in files:
+            nested.append(os.fsdecode(os.path.relpath(cur, repo_b)))
+            dirs[:] = []
+            continue
+        if b"HEAD" in files and b"objects" in dirs and b"refs" in dirs:
+            nested.append(os.fsdecode(os.path.relpath(cur, repo_b)))
+            dirs[:] = []
+            continue
+    return nested
+
+
+def collect_dirty_files(repo_dir: Path) -> tuple[list[bytes], list[str], bool]:
+    """Return (raw relative paths to archive, status summary lines, has_unsaved).
+
+    Uses raw bytes (-z) with --ignored=matching so:
+      - Non-UTF-8 filenames are preserved losslessly (never mangled/dropped).
+      - Tracked & untracked (non-ignored) files are NEVER excluded.
+      - Ignored files are archived UNLESS they are regenerable build caches.
+    """
+    st = run_cmd_bytes(
         [
             "git",
             "--no-optional-locks",
@@ -506,65 +641,98 @@ def collect_dirty_files(repo_dir: Path) -> tuple[list[str], str]:
             "status",
             "--porcelain=v1",
             "-uall",
+            "--ignored=matching",
             "-z",
         ]
     )
     if st.returncode != 0:
-        raise RuntimeError(f"git status failed: {st.stderr.strip()}")
-    raw_items = [x for x in st.stdout.split("\0") if x]
-    files: list[str] = []
+        raise RuntimeError(
+            f"git status failed: {st.stderr.decode('utf-8', errors='replace').strip()}"
+        )
+
+    repo_dir_b = os.fsencode(repo_dir)
+    raw_items = [x for x in st.stdout.split(b"\0") if x]
+    files_b: list[bytes] = []
     summary_lines: list[str] = []
+    has_unsaved = False
+
     i = 0
     while i < len(raw_items):
         entry = raw_items[i]
-        code = entry[:2]
-        rel = entry[3:]
+        if len(entry) < 4:
+            i += 1
+            continue
+        code_b = entry[:2]
+        code = code_b.decode("ascii", errors="replace")
+        rel_b = entry[3:]
         if code[0] in ("R", "C") or code[1] in ("R", "C"):
-            # Next entry in -z output is the original path
-            i += 1
-        summary_lines.append(f"{code} {rel}")
-        # Skip deleted-from-worktree files and regenerable build outputs
-        if is_build_path(rel):
+            i += 1  # skip source path in -z output
+
+        is_ignored = code == "!!"
+        rel_clean = rel_b.rstrip(b"/")
+        full_b = os.path.join(repo_dir_b, rel_clean)
+
+        if is_ignored:
+            if is_regenerable_ignored_entry(repo_dir_b, rel_b):
+                i += 1
+                continue
+            has_unsaved = True
+            summary_lines.append(f"!! {os.fsdecode(rel_b)}")
+            if os.path.isdir(full_b) and not os.path.islink(full_b):
+                # Expand non-build ignored directory into its actual files (and empty dirs)
+                any_child = False
+                for cur, dirs, fnames in os.walk(full_b, followlinks=False):
+                    for fn in fnames:
+                        any_child = True
+                        files_b.append(os.path.relpath(os.path.join(cur, fn), repo_dir_b))
+                    for dn in dirs:
+                        dp = os.path.join(cur, dn)
+                        if os.path.islink(dp):
+                            any_child = True
+                            files_b.append(os.path.relpath(dp, repo_dir_b))
+                if not any_child:
+                    files_b.append(rel_clean)
+            elif os.path.lexists(full_b):
+                files_b.append(rel_clean)
+            else:
+                raise RuntimeError(f"git-reported ignored path missing on disk: {os.fsdecode(rel_b)!r}")
             i += 1
             continue
-        full = repo_dir / rel
-        if full.exists() or full.is_symlink():
-            files.append(rel)
+
+        # Tracked modification/addition/deletion or untracked file: NEVER excluded
+        has_unsaved = True
+        summary_lines.append(f"{code} {os.fsdecode(rel_b)}")
+        is_deleted = code in ("D ", " D", "DD")
+        if is_deleted:
+            i += 1
+            continue
+        if not os.path.lexists(full_b):
+            raise RuntimeError(f"git-reported dirty path missing on disk: {os.fsdecode(rel_b)!r}")
+        files_b.append(rel_clean)
         i += 1
-    return (files, "\n".join(summary_lines))
 
+    # Deduplicate preserving order
+    seen: set[bytes] = set()
+    unique_files: list[bytes] = []
+    for fb in files_b:
+        if fb not in seen:
+            seen.add(fb)
+            unique_files.append(fb)
 
-def find_non_build_nested_git(repo_dir: Path) -> list[str]:
-    """Return relative paths of nested .git entries outside BUILD_EXCLUDES."""
-    nested: list[str] = []
-    for cur, dirs, files in os.walk(repo_dir, followlinks=False):
-        cur_p = Path(cur)
-        if cur_p == repo_dir:
-            dirs[:] = [d for d in dirs if d != ".git" and d not in BUILD_EXCLUDES]
-            continue
-        if ".git" in dirs or ".git" in files:
-            nested.append(str(cur_p.relative_to(repo_dir)))
-            dirs[:] = []
-            continue
-        dirs[:] = [d for d in dirs if d not in BUILD_EXCLUDES]
-    return nested
+    return (unique_files, summary_lines, has_unsaved)
 
 
 def create_verified_bundle(
     repo_dir: Path,
     bundle_path: Path,
     bare_repo: Path | None,
-    missing_shas: list[str],
 ) -> tuple[bool, str]:
-    """Create a verified git bundle. Prefers incremental bundle against bare_repo.
-    Returns (is_incremental, base_repo_path_str).
-    """
+    """Create a verified git bundle. Prefers incremental bundle against bare_repo."""
     is_wt = (repo_dir / ".git").is_file()
     head_ok = run_cmd(["git", "-C", str(repo_dir), "rev-parse", "--verify", "HEAD"]).returncode == 0
     if not head_ok:
         return (False, "")
 
-    # Try incremental bundle against canonical bare repo first (tiny, KB instead of 100s of MB)
     if bare_repo and bare_repo.is_dir():
         bare_refs = run_cmd(
             ["git", "-C", str(bare_repo), "for-each-ref", "--format=%(refname) %(objectname)"]
@@ -586,7 +754,6 @@ def create_verified_bundle(
                 else:
                     others.append(sha)
             bare_shas = (priority + others)[:100]
-            # Keep only bare shas that exist locally in repo_dir
             if bare_shas:
                 chk = subprocess.run(
                     ["git", "-C", str(repo_dir), "cat-file", "--batch-check=%(objectname) %(objecttype)"],
@@ -605,7 +772,7 @@ def create_verified_bundle(
                 present_bases = []
 
             if present_bases:
-                neg_args = [f"^{s}" for s in present_bases[:500]]
+                neg_args = [f"^{s}" for s in present_bases]
                 pos_args = ["HEAD"] if is_wt else ["--all", "HEAD"]
                 b_res = run_cmd(
                     ["git", "-C", str(repo_dir), "bundle", "create", str(bundle_path), *pos_args, *neg_args],
@@ -620,7 +787,6 @@ def create_verified_bundle(
                     bundle_path.unlink(missing_ok=True)
                     return (True, str(bare_repo.resolve()))
 
-    # Fallback: standalone full bundle
     pos_args = ["HEAD"] if is_wt else ["--all", "HEAD"]
     b_res = run_cmd(
         ["git", "-C", str(repo_dir), "bundle", "create", str(bundle_path), *pos_args],
@@ -644,13 +810,12 @@ def archive_and_verify(
     archive_root: Path,
     need_bundle: bool,
     bare_repo: Path | None,
-    missing_shas: list[str],
-    dirty_files: list[str],
-    status_text: str,
+    dirty_files_b: list[bytes],
+    status_lines: list[str],
     orig_bytes: int,
     reason: str,
 ) -> Path:
-    """Create and cryptographically verify archive for repo_dir before deletion."""
+    """Create and verify archive for repo_dir before deletion."""
     day = time.strftime("%Y-%m-%d", time.gmtime())
     head_r = run_cmd(["git", "-C", str(repo_dir), "rev-parse", "--short=8", "HEAD"])
     head_short = head_r.stdout.strip() if head_r.returncode == 0 else "nohead"
@@ -662,7 +827,7 @@ def archive_and_verify(
     refs_txt = refs_r.stdout.strip() if refs_r.returncode == 0 else ""
 
     slug = re.sub(r"[^A-Za-z0-9._-]+", "_", repo_dir.name)[:60]
-    path_hash = hashlib.sha256(str(repo_dir.resolve()).encode()).hexdigest()[:6]
+    path_hash = hashlib.sha256(os.fsencode(repo_dir.resolve())).hexdigest()[:6]
     dest = archive_root / day / f"{slug}__{head_short}__{path_hash}"
     dest.mkdir(parents=True, exist_ok=True)
 
@@ -671,43 +836,46 @@ def archive_and_verify(
     incremental_bundle = False
     base_repo_str = str(bare_repo.resolve()) if bare_repo else ""
 
-    # 1. Save git bundle when unpushed/unstored refs exist
+    # 1. Verified git bundle when unpushed/unstored refs exist
     if need_bundle:
         bundle_path = dest / "repo.bundle"
         incremental_bundle, base_repo_str = create_verified_bundle(
-            repo_dir, bundle_path, bare_repo, missing_shas
+            repo_dir, bundle_path, bare_repo
         )
         if bundle_path.is_file():
             checksums["repo.bundle"] = sha256_file(bundle_path)
             archive_bytes += bundle_path.stat().st_size
 
-    # 2. Save compressed tracked diff (skip if working tree was merely emptied of all tracked files)
-    status_lines = [l for l in status_text.splitlines() if l.strip()]
+    # 2. Compressed tracked diff (skip if working tree was merely emptied of all tracked files)
     all_deletions = bool(status_lines) and all(l[:2] in ("D ", " D", "DD") for l in status_lines)
-    if status_text.strip() and not all_deletions:
-        if head_full:
-            diff_r = run_cmd(["git", "-C", str(repo_dir), "diff", "HEAD"])
-            if diff_r.returncode == 0 and diff_r.stdout:
-                diff_path = dest / "tracked.patch.zst"
-                zr = subprocess.run(
-                    ["zstd", "-q", "-o", str(diff_path)],
-                    input=diff_r.stdout.encode("utf-8", errors="replace"),
-                    stdout=subprocess.PIPE,
-                    stderr=subprocess.PIPE,
-                    timeout=120,
-                )
-                if zr.returncode == 0 and diff_path.is_file():
-                    checksums["tracked.patch.zst"] = sha256_file(diff_path)
-                    archive_bytes += diff_path.stat().st_size
+    if status_lines and not all_deletions and head_full:
+        diff_r = run_cmd_bytes(["git", "-C", str(repo_dir), "diff", "HEAD"])
+        if diff_r.returncode == 0 and diff_r.stdout:
+            diff_path = dest / "tracked.patch.zst"
+            zr = subprocess.run(
+                ["zstd", "-q", "-f", "-o", str(diff_path)],
+                input=diff_r.stdout,
+                stdout=subprocess.PIPE,
+                stderr=subprocess.PIPE,
+                timeout=120,
+            )
+            if zr.returncode != 0 or not diff_path.is_file():
+                raise RuntimeError(f"zstd tracked.patch failed: {zr.stderr.decode(errors='replace')}")
+            vt = run_cmd(["zstd", "-t", "-q", str(diff_path)])
+            if vt.returncode != 0:
+                raise RuntimeError("zstd verify failed for tracked.patch.zst")
+            checksums["tracked.patch.zst"] = sha256_file(diff_path)
+            archive_bytes += diff_path.stat().st_size
 
-    if dirty_files:
+    # 3. Lossless raw-bytes tar.zst + content diff verification (`tar --zstd -d`)
+    if dirty_files_b:
         tar_path = dest / "dirty.tar.zst"
-        with tempfile.NamedTemporaryFile("w", delete=False) as tf:
-            for rel in dirty_files:
-                tf.write(rel + "\0")
+        with tempfile.NamedTemporaryFile("wb", delete=False) as tf:
+            for rel_b in dirty_files_b:
+                tf.write(rel_b + b"\0")
             list_file = Path(tf.name)
         try:
-            t_res = run_cmd(
+            t_res = run_cmd_bytes(
                 [
                     "tar",
                     "--zstd",
@@ -715,6 +883,7 @@ def archive_and_verify(
                     str(tar_path),
                     "-C",
                     str(repo_dir),
+                    "--no-recursion",
                     "--null",
                     "-T",
                     str(list_file),
@@ -722,31 +891,49 @@ def archive_and_verify(
                 timeout=300,
             )
             if t_res.returncode != 0 or not tar_path.is_file():
-                raise RuntimeError(f"tar --zstd failed: {t_res.stderr.strip()}")
-            # Verify archive readability
-            v_tar = run_cmd(["tar", "--zstd", "-tf", str(tar_path)], timeout=120)
-            if v_tar.returncode != 0:
-                raise RuntimeError(f"tar verify failed: {v_tar.stderr.strip()}")
+                raise RuntimeError(
+                    f"tar --zstd failed: {t_res.stderr.decode('utf-8', errors='replace').strip()}"
+                )
+            # Verify entry count AND byte-for-byte contents against source tree (`tar -d`)
+            vt_list = run_cmd_bytes(["tar", "--zstd", "-tf", str(tar_path)], timeout=120)
+            if vt_list.returncode != 0:
+                raise RuntimeError("tar -tf verification failed")
+            listed_count = len([l for l in vt_list.stdout.splitlines() if l])
+            if listed_count != len(dirty_files_b):
+                raise RuntimeError(
+                    f"tar entry count mismatch: expected {len(dirty_files_b)}, got {listed_count}"
+                )
+            vt_diff = run_cmd_bytes(
+                ["tar", "--zstd", "-df", str(tar_path), "-C", str(repo_dir)],
+                timeout=300,
+            )
+            if vt_diff.returncode != 0:
+                raise RuntimeError(
+                    f"tar -d content verification failed: {vt_diff.stderr.decode('utf-8', errors='replace').strip()}"
+                )
             checksums["dirty.tar.zst"] = sha256_file(tar_path)
             archive_bytes += tar_path.stat().st_size
         finally:
             list_file.unlink(missing_ok=True)
 
     status_truncated = len(status_lines) > 500
-    status_saved = "\n".join(status_lines[:500]) if status_truncated else status_text
+    status_saved = "\n".join(status_lines[:500])
+    # Ensure JSON-safe text (non-UTF-8 surrogates escaped cleanly)
+    status_saved_utf8 = status_saved.encode("utf-8", errors="backslashreplace").decode("utf-8")
+
     meta = {
         "archived_at_utc": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
-        "original_path": str(repo_dir.resolve()),
+        "original_path": os.fsdecode(os.fsencode(repo_dir.resolve())).encode("utf-8", errors="backslashreplace").decode("utf-8"),
         "reason": reason,
         "head": head_full,
         "base_repo": base_repo_str,
         "incremental_bundle": incremental_bundle,
         "remotes": remotes,
         "refs": refs_txt,
-        "status": status_saved,
+        "status": status_saved_utf8,
         "status_line_count": len(status_lines),
         "status_truncated": status_truncated,
-        "dirty_file_count": len(dirty_files),
+        "dirty_file_count": len(dirty_files_b),
         "original_bytes": orig_bytes,
         "archive_bytes": archive_bytes,
         "checksums": checksums,
@@ -755,26 +942,18 @@ def archive_and_verify(
     meta_path = dest / "meta.json"
     meta_path.write_text(json.dumps(meta, indent=2) + "\n", encoding="utf-8")
 
-    # Append to master index under advisory lock
-    archive_root.mkdir(parents=True, exist_ok=True)
-    index_path = archive_root / "index.jsonl"
-    index_row = {
-        "ts": meta["archived_at_utc"],
-        "path": meta["original_path"],
-        "reason": reason,
-        "head": head_full,
-        "orig_bytes": orig_bytes,
-        "arch_bytes": archive_bytes,
-        "archive_dir": str(dest.resolve()),
-    }
-    with index_path.open("a", encoding="utf-8") as idx:
-        fcntl.flock(idx.fileno(), fcntl.LOCK_EX)
-        try:
-            idx.write(json.dumps(index_row) + "\n")
-            idx.flush()
-        finally:
-            fcntl.flock(idx.fileno(), fcntl.LOCK_UN)
-
+    append_index_row(
+        archive_root,
+        {
+            "ts": meta["archived_at_utc"],
+            "path": meta["original_path"],
+            "reason": reason,
+            "head": head_full,
+            "orig_bytes": orig_bytes,
+            "arch_bytes": archive_bytes,
+            "archive_dir": str(dest.resolve()),
+        },
+    )
     return dest
 
 
@@ -791,6 +970,11 @@ def _chmod_retry(func, path, exc):
 
 
 def remove_checkout(repo_dir: Path) -> None:
+    # Final TOCTOU active-process check right before removal
+    live = collect_active_proc_paths()
+    ap = path_held_by_active_proc(repo_dir.resolve(), live)
+    if ap is not None:
+        raise RuntimeError(f"aborted removal: active process appeared ({ap})")
     parent_git = worktree_parent_repo(repo_dir)
     shutil.rmtree(repo_dir, onexc=_chmod_retry)
     if parent_git and parent_git.is_dir():
@@ -799,6 +983,7 @@ def remove_checkout(repo_dir: Path) -> None:
 
 def discover_candidates(roots: list[Path], max_depth: int = 1) -> list[Path]:
     found: list[Path] = []
+    hard_res = {p.resolve() for p in HARD_PROTECTED_PREFIXES}
     for root in roots:
         if not root.is_dir():
             continue
@@ -812,17 +997,16 @@ def discover_candidates(roots: list[Path], max_depth: int = 1) -> list[Path]:
                 depth = len(cur_p.relative_to(root).parts)
                 if depth > 0 and (cur_p / ".git").exists():
                     found.append(cur_p)
-                    dirs[:] = []  # Do not descend inside a git checkout
+                    dirs[:] = []
                     continue
                 if depth >= max_depth:
                     dirs[:] = []
                 else:
-                    # Skip hard-protected dirs early
                     dirs[:] = sorted(
                         d
                         for d in dirs
-                        if (cur_p / d).resolve()
-                        not in {p.resolve() for p in HARD_PROTECTED_PREFIXES}
+                        if not (cur_p / d).is_symlink()
+                        and (cur_p / d).resolve() not in hard_res
                     )
     return found
 
@@ -831,73 +1015,22 @@ def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(
         description="Archive-on-Exit reaper for stale git checkouts and worktrees."
     )
-    ap.add_argument(
-        "--root",
-        action="append",
-        default=[],
-        help="Root directory to scan (repeatable; default ~/workspace).",
-    )
-    ap.add_argument(
-        "--target",
-        action="append",
-        default=[],
-        help="Specific checkout directory to evaluate (repeatable).",
-    )
-    ap.add_argument(
-        "--max-depth",
-        type=int,
-        default=1,
-        help="Directory depth under --root to search for .git checkouts (default 1).",
-    )
-    ap.add_argument(
-        "--min-age-days",
-        type=float,
-        default=7.0,
-        help="Minimum days since last modification (default 7.0).",
-    )
+    ap.add_argument("--root", action="append", default=[])
+    ap.add_argument("--target", action="append", default=[])
+    ap.add_argument("--max-depth", type=int, default=1)
+    ap.add_argument("--min-age-days", type=float, default=7.0)
     ap.add_argument(
         "--only-kind",
         choices=["all", "clean", "review", "worktree", "unstored", "dirty"],
         default="all",
-        help="Restrict action to a subset of stale checkouts.",
     )
-    ap.add_argument(
-        "--git-root",
-        default=str(DEFAULT_GIT_ROOT),
-        help="Canonical bare repo root (default ~/git).",
-    )
-    ap.add_argument(
-        "--archive-root",
-        default=str(DEFAULT_ARCHIVE_ROOT),
-        help="Archive destination root (default ~/workspace-archive).",
-    )
-    ap.add_argument(
-        "--protect",
-        action="append",
-        default=[],
-        help="Additional directory path to protect (repeatable).",
-    )
-    ap.add_argument(
-        "--allow-main-clones",
-        action="store_true",
-        help="Allow evaluating top-level main clones (default: protected).",
-    )
-    ap.add_argument(
-        "--limit",
-        type=int,
-        default=0,
-        help="Stop after processing N eligible checkouts (0 = no limit).",
-    )
-    ap.add_argument(
-        "--apply",
-        action="store_true",
-        help="Actually archive and remove eligible checkouts (default: dry-run).",
-    )
-    ap.add_argument(
-        "--json-summary",
-        action="store_true",
-        help="Print final summary as JSON.",
-    )
+    ap.add_argument("--git-root", default=str(DEFAULT_GIT_ROOT))
+    ap.add_argument("--archive-root", default=str(DEFAULT_ARCHIVE_ROOT))
+    ap.add_argument("--protect", action="append", default=[])
+    ap.add_argument("--allow-main-clones", action="store_true")
+    ap.add_argument("--limit", type=int, default=0)
+    ap.add_argument("--apply", action="store_true")
+    ap.add_argument("--json-summary", action="store_true")
     args = ap.parse_args(argv)
 
     git_root = Path(args.git_root).expanduser().resolve()
@@ -967,7 +1100,7 @@ def main(argv: list[str] | None = None) -> int:
             stats["skipped_filter"] += 1
             continue
 
-        # Handle dangling worktree (its gitdir was already deleted)
+        # Dangling worktree (gitdir already gone)
         if is_dangling_worktree(repo_dir):
             if args.only_kind not in ("all", "worktree", "review"):
                 stats["skipped_filter"] += 1
@@ -975,57 +1108,57 @@ def main(argv: list[str] | None = None) -> int:
             orig_bytes = get_dir_size_bytes(repo_dir)
             stats["eligible_dangling"] += 1
             if args.apply:
-                # Tar remaining non-build files before deleting
-                day = time.strftime("%Y-%m-%d", time.gmtime())
-                slug = re.sub(r"[^A-Za-z0-9._-]+", "_", repo_dir.name)[:60]
-                ph = hashlib.sha256(str(repo_dir.resolve()).encode()).hexdigest()[:6]
-                dest = archive_root / day / f"{slug}__dangling__{ph}"
-                dest.mkdir(parents=True, exist_ok=True)
-                tar_path = dest / "dangling.tar.zst"
-                excl_args = [f"--exclude={b}" for b in BUILD_EXCLUDES]
-                tr = run_cmd(
-                    ["tar", "--zstd", *excl_args, "-cf", str(tar_path), "-C", str(repo_dir.parent), repo_dir.name],
-                    timeout=300,
-                )
-                if tr.returncode != 0:
-                    stats["skipped_error"] += 1
-                    print(f"ERROR dangling-tar {repo_dir}: {tr.stderr.strip()}", file=sys.stderr)
-                    continue
-                vr = run_cmd(["tar", "--zstd", "-tf", str(tar_path)], timeout=120)
-                if vr.returncode != 0:
-                    stats["skipped_error"] += 1
-                    continue
-                arch_b = tar_path.stat().st_size
-                meta = {
-                    "archived_at_utc": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
-                    "original_path": str(repo_dir.resolve()),
-                    "reason": "dangling-worktree",
-                    "original_bytes": orig_bytes,
-                    "archive_bytes": arch_b,
-                    "checksums": {"dangling.tar.zst": sha256_file(tar_path)},
-                    "archive_dir": str(dest.resolve()),
-                }
-                (dest / "meta.json").write_text(json.dumps(meta, indent=2) + "\n")
-                with (archive_root / "index.jsonl").open("a") as idx:
-                    idx.write(json.dumps({
-                        "ts": meta["archived_at_utc"],
-                        "path": meta["original_path"],
-                        "reason": "dangling-worktree",
-                        "head": "",
-                        "orig_bytes": orig_bytes,
-                        "arch_bytes": arch_b,
-                        "archive_dir": str(dest.resolve()),
-                    }) + "\n")
                 try:
-                    shutil.rmtree(repo_dir, onexc=_chmod_retry)
+                    day = time.strftime("%Y-%m-%d", time.gmtime())
+                    slug = re.sub(r"[^A-Za-z0-9._-]+", "_", repo_dir.name)[:60]
+                    ph = hashlib.sha256(os.fsencode(repo_dir.resolve())).hexdigest()[:6]
+                    dest = archive_root / day / f"{slug}__dangling__{ph}"
+                    dest.mkdir(parents=True, exist_ok=True)
+                    tar_path = dest / "dangling.tar.zst"
+                    tr = run_cmd_bytes(
+                        ["tar", "--zstd", "-cf", str(tar_path), "-C", str(repo_dir.parent), repo_dir.name],
+                        timeout=300,
+                    )
+                    if tr.returncode != 0:
+                        raise RuntimeError(tr.stderr.decode("utf-8", errors="replace").strip())
+                    vd = run_cmd_bytes(
+                        ["tar", "--zstd", "-df", str(tar_path), "-C", str(repo_dir.parent)],
+                        timeout=300,
+                    )
+                    if vd.returncode != 0:
+                        raise RuntimeError(f"tar -d failed: {vd.stderr.decode('utf-8', errors='replace').strip()}")
+                    arch_b = tar_path.stat().st_size
+                    meta = {
+                        "archived_at_utc": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
+                        "original_path": str(repo_dir.resolve()),
+                        "reason": "dangling-worktree",
+                        "original_bytes": orig_bytes,
+                        "archive_bytes": arch_b,
+                        "checksums": {"dangling.tar.zst": sha256_file(tar_path)},
+                        "archive_dir": str(dest.resolve()),
+                    }
+                    (dest / "meta.json").write_text(json.dumps(meta, indent=2) + "\n")
+                    append_index_row(
+                        archive_root,
+                        {
+                            "ts": meta["archived_at_utc"],
+                            "path": meta["original_path"],
+                            "reason": "dangling-worktree",
+                            "head": "",
+                            "orig_bytes": orig_bytes,
+                            "arch_bytes": arch_b,
+                            "archive_dir": str(dest.resolve()),
+                        },
+                    )
+                    remove_checkout(repo_dir)
+                    stats["reclaimed_count"] += 1
+                    stats["reclaimed_bytes"] += orig_bytes
+                    stats["archived_bytes"] += arch_b
+                    print(f"REAPED [dangling] {repo_dir} ({orig_bytes/1e6:.1f} MB -> {arch_b/1e6:.2f} MB)")
                 except Exception as exc:
                     stats["skipped_error"] += 1
-                    print(f"ERROR dangling-rm {repo_dir}: {exc}", file=sys.stderr)
+                    print(f"ERROR dangling {repo_dir}: {exc}", file=sys.stderr)
                     continue
-                stats["reclaimed_count"] += 1
-                stats["reclaimed_bytes"] += orig_bytes
-                stats["archived_bytes"] += arch_b
-                print(f"REAPED [dangling] {repo_dir} ({orig_bytes/1e6:.1f} MB -> {arch_b/1e6:.2f} MB)")
             else:
                 print(f"DRYRUN [dangling] {repo_dir} ({orig_bytes/1e6:.1f} MB, age={age_days:.1f}d)")
             processed += 1
@@ -1033,32 +1166,27 @@ def main(argv: list[str] | None = None) -> int:
                 break
             continue
 
-        # Refuse to delete checkouts that contain non-build nested git repos
-        nested_git = find_non_build_nested_git(repo_dir)
+        # Refuse to delete checkouts containing ANY nested git repository
+        nested_git = find_nested_git_repos(repo_dir)
         if nested_git:
             stats["skipped_protected"] += 1
-            print(
-                f"SKIP [nested-git] {repo_dir} (nested: {nested_git[:3]})",
-                file=sys.stderr,
-            )
+            print(f"SKIP [nested-git] {repo_dir} (nested: {nested_git[:3]})", file=sys.stderr)
             continue
 
-        # Standard git checkout or valid linked worktree
         try:
-            dirty_files, status_text = collect_dirty_files(repo_dir)
+            dirty_files_b, status_lines, has_unsaved = collect_dirty_files(repo_dir)
         except Exception as exc:
             stats["skipped_error"] += 1
             print(f"ERROR status {repo_dir}: {exc}", file=sys.stderr)
             continue
 
         bare = find_matching_bare_repo(repo_dir, git_root)
-        all_stored, missing_shas = all_refs_present_in_bare(repo_dir, bare)
-        is_dirty = bool(status_text.strip())
+        all_stored, _missing_shas = all_refs_present_in_bare(repo_dir, bare)
 
-        if not is_dirty and all_stored:
+        if not has_unsaved and all_stored:
             kind = "clean"
             stats["eligible_clean"] += 1
-        elif is_dirty:
+        elif has_unsaved:
             kind = "dirty"
             stats["eligible_dirty"] += 1
         else:
@@ -1076,45 +1204,39 @@ def main(argv: list[str] | None = None) -> int:
             print(
                 f"DRYRUN [{kind:8s}] {repo_dir} "
                 f"({orig_bytes/1e6:7.1f} MB, age={age_days:4.1f}d, "
-                f"bundle={need_bundle}, dirty_files={len(dirty_files)})"
+                f"bundle={need_bundle}, dirty_files={len(dirty_files_b)})"
             )
         else:
             try:
                 arch_bytes = 0
-                if need_bundle or is_dirty:
+                if need_bundle or has_unsaved:
                     dest = archive_and_verify(
                         repo_dir=repo_dir,
                         archive_root=archive_root,
                         need_bundle=need_bundle,
                         bare_repo=bare,
-                        missing_shas=missing_shas,
-                        dirty_files=dirty_files,
-                        status_text=status_text,
+                        dirty_files_b=dirty_files_b,
+                        status_lines=status_lines,
                         orig_bytes=orig_bytes,
                         reason=kind,
                     )
                     meta = json.loads((dest / "meta.json").read_text())
                     arch_bytes = meta["archive_bytes"]
                 else:
-                    # Clean & fully stored in ~/git: still record a 1-line tombstone in index.jsonl
                     head_r = run_cmd(["git", "-C", str(repo_dir), "rev-parse", "HEAD"])
                     head_full = head_r.stdout.strip() if head_r.returncode == 0 else ""
-                    archive_root.mkdir(parents=True, exist_ok=True)
-                    with (archive_root / "index.jsonl").open("a", encoding="utf-8") as idx:
-                        idx.write(
-                            json.dumps(
-                                {
-                                    "ts": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
-                                    "path": str(repo_dir.resolve()),
-                                    "reason": "clean-stored",
-                                    "head": head_full,
-                                    "orig_bytes": orig_bytes,
-                                    "arch_bytes": 0,
-                                    "archive_dir": "",
-                                }
-                            )
-                            + "\n"
-                        )
+                    append_index_row(
+                        archive_root,
+                        {
+                            "ts": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
+                            "path": str(repo_dir.resolve()),
+                            "reason": "clean-stored",
+                            "head": head_full,
+                            "orig_bytes": orig_bytes,
+                            "arch_bytes": 0,
+                            "archive_dir": "",
+                        },
+                    )
                 remove_checkout(repo_dir)
                 stats["reclaimed_count"] += 1
                 stats["reclaimed_bytes"] += orig_bytes
