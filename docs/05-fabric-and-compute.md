@@ -90,3 +90,12 @@ If Machine 2 disappears:
 4. another Machine receives the task.
 
 Global identity is distributed. Memory ownership is local.
+
+## Constitutional Governance and Multi-Node Overlay (ARCH-0047)
+
+Across WAN/continental deployments, Fabric nodes compose under four Pure `OM-2` boundaries:
+
+- **Constitutional root (`open-humanity`):** Enforces `CONSTITUTION.md`, Personal Data Firewall sanitization, and proof-first peer admission (`0` free egress or GPU quota until first `OMRC01`-proven `T > 0` atom; `OMBN01` read-only pull stays permissionless).
+- **Proof lattice (`bazinga`):** Converges promoted artifacts under `OMZA01`, Ed25519-signed `OMQT01` quarantine/revocation records, and `OMIN01` budget bounds.
+- **Mesh & exit routing (`omega-droid-net`, `omega-fleet`, `omega-telepathy`, `omega-halo`, `omega-exit`):** Propagates `OMTN01` tunnels, quarantine state, W^X `memfd` gene relays, and `OMHLV1` / `OMPR01` exit leases.
+- **Capsule & broker enforcement (`p2126`):** `omega-inspector` (`omega-proc`, `OMSC01`), `synapse-claims` (`OMFB01` `omfb-broker`), and `interplane-native` (`ipl-v2` `OMRC01 + OMIN01` + `zinga`) enforce binary capability, budget, and landing proofs before state mutation.
