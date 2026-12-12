@@ -150,10 +150,24 @@ These should link to this repo for system-wide architecture while retaining comp
 
 ## Open Humanity
 
-### `aien-spark/open-humanity`
-https://github.com/aien-spark/open-humanity
+### `open-humanity` (Constitutional Root, ARCH-0047)
+- Interplane: https://interplane.io/drakestapleton/open-humanity (`035e3ab155fa823c055700f40e5da6573d6377ac` on `main`; Rust upstream mirror: `https://github.com/aien-spark/open-humanity`)
+- Role: Thin top-level constitutional layer (`CONSTITUTION.md`), Personal Data Firewall, and proof-first (`T > 0`) peer admission over modular `bazinga`, `omega-halo`, `omega-droid-net`, `omega-fleet`, `omega-telepathy`, `omega-exit`, and `p2126`. Historical notes under `omega-mv/protocol/open-humanity/` track the November 2026 `OM-2` conversion (`54778b62`).
 
-Its Sovereign Manifesto establishes local-first, compiled-core, privacy, vault, durable-memory, and peer-cooperation principles that influence AIEN architecture.
+## Sovereign Network, Proof Lattice, and p2126 Plane (ARCH-0047)
+
+| Repository | Interplane / Local Head | Role |
+|---|---|---|
+| `open-humanity` | `035e3ab155fa823c055700f40e5da6573d6377ac` (`main`) | Constitutional governance layer (`CONSTITUTION.md`, proof-first admission; Phase 1 `oh-share`/`oh-infer` Pure `OM-2` port queued) |
+| `omega-halo` | `d187a5b52fd0099b07a64795cafaaa1ae90d7c63` (`main`) | Global exit-pool & Personal Realm / Commons isolation (`OMHLV1` leases, 192 B `OMPR01` receipts, formal layout proofs) |
+| `bazinga` | `495a3e5e7e10e8a4d4c52a5d3c3a2c295916c9bf` (`main`) | Conflict-free Confluent Proof Lattice (`OMZA01`, signed `OMQT01` quarantine/revocation, `OMIN01` budgets, formal lattice proofs) |
+| `omega-droid-net` | `86f53dc9aabbcd7ab6e9ec3d5bc61dd9836bce68` (`main` bare/GitHub; Interplane store `c138d40f`) | Encrypted multi-continent mesh, `OMTN01` Bazinga tunnel, quarantine relay, W^X `memfd` gene bridge |
+| `omega-fleet` | `54bc7dfa30f2d5e24ca5b7e632a518eaf80052f1` (`main` bare; Interplane store `11c2ca04`) | Multi-node fleet RSI coordination & `OMZA01` proof-lattice metrics |
+| `omega-telepathy` | `55dcfdb42d2d0945120bb1651c3cd31ee2e9a72c` (`main`) | Zero-copy low-latency node telemetry / peer messaging |
+| `omega-exit` | `31a2c7a883271d59b330592d0012e75df68eae90` (`main`) | Pure-Omega multi-VPS egress router & 2-tier express/bulk mux |
+| `omega-inspector` (`p2126`) | `904ef25bee42cab5563bdbe79d500c23664edc0e` (`main`) | Causal trace auditor, `OSC1IR v2 -> Lean 4` fail-closed lifter (`omega-proc`), `672`-byte `OMSC01` verifier |
+| `synapse-claims` (`p2126`) | `e3732ff9b6125a1c2fc8c57e9b4b0047a72e3dd1` (`wip`) | Signed `OMFB01` broker (`omfb-broker`) with signer pinning, `--fd-delta` enforcement, per-resource `BOARD.md` tracking, 8192-frame archival |
+| `interplane-native` (`p2126`) | `12bd9191a0164affb61c57fc5c09edc7be4df483` (Spark `~/work/interplane-native`) | Two-tier `OMRC01 + OMIN01` atomic landing (`ipl-v2`) and `zinga` (`OMQT01`/`OMIN01` synced from `bazinga`) |
 
 ## Source-of-truth policy
 

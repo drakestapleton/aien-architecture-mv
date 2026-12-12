@@ -242,8 +242,19 @@ This table names, for each runtime concept, the one implementation that is autho
 | Standing goal source (Aien) | Aien subject object (aienos continuity kind 24, [aienux docs/adr/0018-allen-subject-state-object.md](https://github.com/aien-dev/aienux/blob/9e0e6179140e9571a95f19a1b707ac576e16c859/docs/adr/0018-allen-subject-state-object.md)), published through the existing external path `rx_world_publish_external` ([ADR 0035](../docs/adr/0035-persistent-cognitive-entity-boundary-aien.md) §3, §5). Previously unowned ("external, human") | none | Host and QEMU TESTED; hardware NOT_RUN; kernel production path PARTIAL (ADR 0035 §9 gate table). Aien is durable state, not a loop (I7) |
 | Held-knowledge set (Aien) | Aien: references to Cortex promotion records, by digest; the records stay in Cortex (ADR 0035 §5, I5) | none | Same as above |
 | Identity, Cortex journal and World subject binding (Aien) | Aien binding record (omega `src/allen/allen_bind.h: AllenBinding` (planned rename: `src/aien/aien_bind.h: AienBinding`)); the mechanisms stay with Aienux and omega (ADR 0035 §3 item 3, §5) | none | Same as above |
+| Constitutional governance & peer admission (ARCH-0047) | `open-humanity` constitutional root (`CONSTITUTION.md`, Pure `OM-2` `oh-share` / `oh-infer` target, proof-first `T > 0` admission) | Legacy Rust crates (`crates/beacon-*`, `crates/oh-*`) on GitHub `main`: scaffolding retired as Pure `OM-2` ports land (ADR 0024) | Track A trust-chain fixes landed; Phase 1 `OM-2` constitutional wiring queued |
+| Multi-node proof lattice, mesh & capsule toolchain (ARCH-0047) | Modular peer fabric: `bazinga` (`OMZA01` / `OMQT01` / `OMIN01`), `omega-droid-net` / `omega-fleet` / `omega-telepathy`, `omega-halo` / `omega-exit`, and `p2126` (`omega-inspector`, `synapse-claims`, `interplane-native`) | Local-only test stand-ins and loopback mocks | Linux AArch64 host + QEMU x86_64 verified on fixed repos; macOS Darwin / browser E2E checks remain separate |
 
 A concept moves to a new owner only through an accepted ADR or an R16 gate result recorded in `ROADMAP.md`.
+
+### 2.9 Constitutional Mesh and Sovereign Network Layer (ARCH-0047)
+
+Across independent machines, global federation composes four modular layers without bypassing local machine invariants:
+
+1. **Constitutional Root (`open-humanity`):** Enforces downstream `CONSTITUTION.md` preservation, personal data firewall isolation, and proof-first peer admission (`0` free egress or GPU quota until first `OMRC01`-verified `T > 0` atom; read-only `OMBN01` pull and proof submission stay permissionless).
+2. **Confluent Proof Lattice (`bazinga`):** Converges verified artifacts via `OMZA01`, Ed25519-signed `OMQT01` quarantine/revocation trailers, `OMIN01` resource budgets, and offline Cold Guardian keys.
+3. **Encrypted Mesh & Swarm Relay (`omega-droid-net`, `omega-fleet`, `omega-telepathy`):** Carries `OMTN01` Bazinga tunnels, `OMQT01` quarantines, W^X `memfd` gene transfers, and fleet RSI dispatch across nodes.
+4. **Access Perimeter & Proof Capsules (`omega-halo`, `omega-exit`, `p2126`):** Enforces `OMHLV1` / `OMPR01` exit-pool isolation (`omega-halo`), multi-VPS routing (`omega-exit`), and `p2126` verification/broker/landing capsules (`OMSC01`, `OSC1IR v2`, `OMFB01`, `OMRC01`).
 
 ---
 
