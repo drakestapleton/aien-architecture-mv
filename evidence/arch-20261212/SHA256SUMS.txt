@@ -1,0 +1,2 @@
+389abc2af94fe65ebfa200f3bb1bd085c12557b984cddbb5d4d75c229babb2f7  evidence/arch-20261212/RECEIPT.md
+cb1c4c661734415bf21b2e01e7e46cd493c82d51605f6f6da096ad3f6efad1ef  evidence/arch-20261212/gates.log
