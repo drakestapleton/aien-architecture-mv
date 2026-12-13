@@ -5,7 +5,10 @@ OMQT01	OMQT01-QUAR-V1	176	omega-halo	docs/WAIST_V1.md	ACTIVE	Monotonic Ed25519 q
 OMEN01	OMEN01-ENROLL-V1	variable	omega-halo	docs/WAIST_V1.md	ACTIVE	Self-service Halo enrollment wire protocol
 OMSD01	OMSD01-SEEDDIR-V1	variable	omega-halo	docs/WAIST_V1.md	ACTIVE	Signed binary Halo seed directory
 OMBN01	OMBN01-SHARD-V1	variable	omega-halo	docs/WAIST_V1.md	ACTIVE	Nonce-bound useful science shard work bundle
-OMHC01	OMHC01-RCPT-V1	176	omega-halo	docs/WAIST_V1.md	RESERVED_RENAME	Signed Halo exit consumption receipt replacing colliding OMCR01 when Halo sibling is idle
+OMHC01	OMHC01-RCPT-V1	176	omega-halo	docs/WAIST_V1.md	ACTIVE	Signed Halo exit consumption receipt (renamed from colliding OMCR01)
+OMST01	OMST01-STRIPE-V1	variable	omega-halo	docs/WAIST_V1.md	ACTIVE	Systematic K-of-N GF(256) Reed-Solomon striped cell
+OMWH01	OMWH01-WORMHOLE-V1	variable	omega-halo	docs/WAIST_V1.md	ACTIVE	Personal OMPR01 blind-relay wormhole envelope
+OMWQ01	OMWQ01-QUORUM-V1	256	omega-halo	docs/WAIST_V1.md	ACTIVE	3-witness Peer Witness Quorum receipt
 OMPC01	OMPC01-GENESIS-V1	128	p2126/omega-principia	paper/omega_genesis_v1.tex	ACTIVE	OMEGA-GENESIS proof-gated compute certificate
 OMBG01	OMBG01-MESH-V1	variable	p2126/omega-principia	paper/omega_genesis_v1.tex	ACTIVE	OMEGA-GENESIS Organ 3 post-quantum 3-node LAN mesh
 OMIN01	OMIN01-INTENT-V1	256	p2126/omega-inspector	spec/OMIN01.md	ACTIVE	Signed execution intent and cycle/fd budget capsule
