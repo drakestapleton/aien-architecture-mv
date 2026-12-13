@@ -27,13 +27,21 @@ OMEC01	OMEC01-EMPIRICAL-V1	variable	omega-evidentia	README.md	ACTIVE	3-axis empi
 OM4D01	OM4D01-CAUSAL-V1	variable	omega-mind4d	README.md	ACTIVE	4D causal-cone and Z4 holonomy memory graph
 OMZA01	OMZA01-LATTICE-V1	variable	bazinga	README.md	ACTIVE	Confluent Proof Lattice state atom
 OMTN01	OMTN01-TUNNEL-V1	variable	omega-droid-net	README.md	ACTIVE	Mutual-Ed25519 encrypted Bazinga peer tunnel
-OMDI01	OMDI01-DROID-V1	variable	omega-mandate	docs/Trust-boundaries.md	PRIVATE_PILOT	Owner-signed droid identity certificate
+OMDI01	OMDI01-V2	200	omega-mandate	src/identity.om	PRIVATE_PILOT	Owner-signed droid identity certificate binding weights_sha256
 OMDC01	OMDC01-CHALRESP-V1	variable	omega-mandate	docs/Trust-boundaries.md	PRIVATE_PILOT	Droid challenge response bound to exact quote
 OMWT01	OMWT01-WITNESS-V1	184	omega-mandate	docs/Trust-boundaries.md	PRIVATE_PILOT	External monotonic rollback witness record
 OMMC01	OMMC01-CHAL-V1	144	omega-mandate	docs/Trust-boundaries.md	RESERVED_RENAME	Independent enforcing provider challenge replacing colliding OMPC01 when Mandate sibling is idle
 OMMB01	OMMB01-HOLD-V1	160	omega-mandate	docs/Trust-boundaries.md	RESERVED_RENAME	Atomic budget coordinator hold replacing colliding OMBG01 when Mandate sibling is idle
 OMRCPT01	OMRCPT01-PROV-V1	160	omega-mandate	docs/Trust-boundaries.md	PRIVATE_PILOT	Outcome-specific enforcing provider receipt
-OHCS01	OHCS01-CONST-V1	192	open-humanity	om/const_gate.om	RESERVED	Signed OpenHumanity constitutional compliance receipt
-OHCN01	OHCN01-CONSENT-V1	192	open-humanity	om/consent_ohcn.om	RESERVED	Signed OpenHumanity human outbound consent record
-OHTX01	OHTX01-EXPORT-V1	192	open-humanity	om/consent_ohcn.om	RESERVED	Signed OpenHumanity provenance export record
-OHRL01	OHRL01-RELAY-V1	variable	open-humanity	om/oh_relay.om	RESERVED	Agile OpenHumanity peer-help encrypted relay frame
+OHCS01	OHCS01-CONST-V1	192	open-humanity	om/const_gate.om	ACTIVE	Signed OpenHumanity constitutional compliance receipt
+OHCN01	OHCN01-CONSENT-V1	192	open-humanity	om/firewall_core.om	ACTIVE	Signed OpenHumanity human outbound consent record
+OHTX01	OHTX01-EXPORT-V1	192	open-humanity	om/firewall_core.om	ACTIVE	Signed OpenHumanity provenance export record
+OHRL01	OHRL01-RELAY-V1	variable	open-humanity	om/oh_relay_core.om	ACTIVE	Agile OpenHumanity peer-help encrypted relay frame
+OMVT01	OMVT01-BODY-V1	variable	omega-mandate	src/vault/vault_store.om	PRIVATE_PILOT	Argon2id + HKDF + ChaCha20-Poly1305 encrypted local vault
+OMDK01	OMDK01-WRAP-V1	variable	omega-mandate	src/vault/vault_store.om	PRIVATE_PILOT	Device-wrapped local vault master key envelope
+OMSS01	OMSS01-SHARE	148	omega-mandate	src/crypto/shamir.om	PRIVATE_PILOT	k-of-n Shamir threshold recovery share bound to root commit
+OMDR02	OMDR02-REVOKE-V1	144	omega-mandate	src/vault/device_recovery.om	PRIVATE_PILOT	Signed lost-device revocation certificate
+OMREL01	OMREL01-MANIFEST-V1	variable	omega-mandate	src/gate_a/release_prov.om	PRIVATE_PILOT	Ed25519-signed release provenance manifest
+OMWDR01	OMWDR01-WITHDRAW-V1	variable	omega-mandate	src/gate_a/release_prov.om	PRIVATE_PILOT	Ed25519-signed emergency release withdrawal certificate
+OMLOOM01	OMLOOM01_RELEASE_V1	variable	omega-loom	spec/OMLOOM01.md	ACTIVE	Immutable strand composition manifest and release gate contract
+OM4D02	OM4D02-HYPEREDGE-V1	variable	omega-loom	spec/epistemic-contract.md	ACTIVE	OM4D01-compatible epistemic shard with triple-and-higher hyperedges
