@@ -1,0 +1,251 @@
+note SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
+note tools/magic_registry_check.om: Pure Seeded OM-2 uniqueness and schema gate for registry/MAGIC_REGISTRY.tsv
+note Usage: magic_registry_check <path-to-MAGIC_REGISTRY.tsv>
+note Exit codes: 0 PASS, 64 usage, 65 read error, 66 bad header, 67 bad columns/empty field, 68 duplicate magic, 69 duplicate domain_tag, 70 missing trailing newline or empty registry
+
+text mrc_hdr "magic\tdomain_tag\tbytes\towning_repo\tspec_path\tstatus\tpurpose"
+text mrc_usage "usage: magic_registry_check <MAGIC_REGISTRY.tsv>\n"
+text mrc_e_rd "FAIL magic_registry_check: cannot read file or exceeds 262144 bytes\n"
+text mrc_e_nl "FAIL magic_registry_check: empty file or missing trailing newline\n"
+text mrc_e_hdr "FAIL magic_registry_check: invalid header\n"
+text mrc_e_col "FAIL magic_registry_check: expected 7 non-empty tab-separated columns\n"
+text mrc_e_dmag "FAIL magic_registry_check: duplicate magic detected\n"
+text mrc_e_ddom "FAIL magic_registry_check: duplicate domain_tag detected\n"
+text mrc_e_zero "FAIL magic_registry_check: zero data rows\n"
+text mrc_ok_pre "PASS magic_registry_check rows="
+text mrc_nl "\n"
+
+const MRC_CAP ulong 262144
+const MRC_MAXROWS ulong 512
+
+global mrc_buf uchar 262145
+global mrc_len ulong 1
+global mrc_path uchar 4096
+global mrc_plen ulong 1
+global mrc_mag_off ulong 512
+global mrc_mag_len ulong 512
+global mrc_dom_off ulong 512
+global mrc_dom_len ulong 512
+global mrc_cur ulong 4
+global mrc_nrows ulong 1
+global mrc_numbuf uchar 24
+
+fn mrc_write_u64 fd int v ulong to void
+  x = v
+  n = ulong 0
+  if eq x 0
+    put mrc_numbuf 23 48
+    n = 1
+  else
+    while gt x 0 bound 20
+      put mrc_numbuf sub 23 n uchar add 48 rem x 10
+      x = div x 10
+      n = add n 1
+    end
+  end
+  r = write fd mrc_numbuf sub 24 n n
+end
+
+fn mrc_slice_eq a_off ulong a_len ulong b_off ulong b_len ulong to ulong
+  if ne a_len b_len
+    ret 0
+  end
+  for i ulong a_len
+    if ne get mrc_buf add a_off i get mrc_buf add b_off i
+      ret 0
+    end
+  end
+  ret 1
+end
+
+fn mrc_hdr_eq line_off ulong line_len ulong to ulong
+  hlen = len mrc_hdr
+  if ne line_len hlen
+    ret 0
+  end
+  for i ulong hlen
+    if ne get mrc_buf add line_off i get mrc_hdr i
+      ret 0
+    end
+  end
+  ret 1
+end
+
+fn mrc_read_file to ulong
+  fd = fopen mrc_path 0 get mrc_plen 0 0 0
+  if lt fd 0
+    ret 0
+  end
+  tot = ulong 0
+  k = long 0
+  while lt tot MRC_CAP bound 2048
+    k = read int fd mrc_buf tot sub MRC_CAP tot
+    if le k 0
+      break
+    end
+    tot = add tot ulong k
+  end
+  c = fclose int fd
+  if lt k 0
+    ret 0
+  end
+  if ge tot MRC_CAP
+    ret 0
+  end
+  put mrc_len 0 tot
+  ret 1
+end
+
+fn mrc_parse_cols lstart ulong lend ulong to ulong
+  cols = ulong 0
+  fstart = lstart
+  pos = lstart
+  while le pos lend bound 8192
+    is_sep = ulong 0
+    if eq pos lend
+      is_sep = 1
+    else
+      if eq get mrc_buf pos 9
+        is_sep = 1
+      end
+    end
+    if eq is_sep 1
+      flen = sub pos fstart
+      if eq flen 0
+        ret 67
+      end
+      if eq cols 0
+        put mrc_cur 0 fstart
+        put mrc_cur 1 flen
+      end
+      if eq cols 1
+        put mrc_cur 2 fstart
+        put mrc_cur 3 flen
+      end
+      cols = add cols 1
+      fstart = add pos 1
+    end
+    pos = add pos 1
+  end
+  if ne cols 7
+    ret 67
+  end
+  ret 0
+end
+
+fn mrc_check_dups to ulong
+  nr = get mrc_nrows 0
+  if ge nr MRC_MAXROWS
+    ret 67
+  end
+  mo = get mrc_cur 0
+  ml = get mrc_cur 1
+  doff = get mrc_cur 2
+  dlen = get mrc_cur 3
+  for i ulong nr
+    if eq mrc_slice_eq mo ml get mrc_mag_off i get mrc_mag_len i 1
+      ret 68
+    end
+    if eq mrc_slice_eq doff dlen get mrc_dom_off i get mrc_dom_len i 1
+      ret 69
+    end
+  end
+  put mrc_mag_off nr mo
+  put mrc_mag_len nr ml
+  put mrc_dom_off nr doff
+  put mrc_dom_len nr dlen
+  put mrc_nrows 0 add nr 1
+  ret 0
+end
+
+fn mrc_check_row lstart ulong lend ulong to ulong
+  rc = mrc_parse_cols lstart lend
+  if ne rc 0
+    ret rc
+  end
+  ret mrc_check_dups
+end
+
+fn mrc_run_lines tot ulong to ulong
+  pos = ulong 0
+  line_no = ulong 0
+  put mrc_nrows 0 0
+  while lt pos tot bound 2048
+    lstart = pos
+    while lt pos tot bound 8192
+      if eq get mrc_buf pos 10
+        break
+      end
+      pos = add pos 1
+    end
+    lend = pos
+    pos = add pos 1
+    if eq line_no 0
+      if eq mrc_hdr_eq lstart sub lend lstart 0
+        ret 66
+      end
+    else
+      rc = mrc_check_row lstart lend
+      if ne rc 0
+        ret rc
+      end
+    end
+    line_no = add line_no 1
+  end
+  if eq get mrc_nrows 0 0
+    ret 70
+  end
+  ret 0
+end
+
+fn main to int
+  ac = argcnt
+  if ne ac 2
+    r = write 2 mrc_usage 0 len mrc_usage
+    ret 64
+  end
+  plen = argread 1 mrc_path 0 4095
+  if lt plen 1
+    r = write 2 mrc_usage 0 len mrc_usage
+    ret 64
+  end
+  put mrc_plen 0 ulong plen
+  if eq mrc_read_file 0
+    r = write 2 mrc_e_rd 0 len mrc_e_rd
+    ret 65
+  end
+  tot = get mrc_len 0
+  if eq tot 0
+    r = write 2 mrc_e_nl 0 len mrc_e_nl
+    ret 70
+  end
+  if ne get mrc_buf sub tot 1 10
+    r = write 2 mrc_e_nl 0 len mrc_e_nl
+    ret 70
+  end
+  rc = mrc_run_lines tot
+  if eq rc 66
+    r = write 2 mrc_e_hdr 0 len mrc_e_hdr
+    ret 66
+  end
+  if eq rc 67
+    r = write 2 mrc_e_col 0 len mrc_e_col
+    ret 67
+  end
+  if eq rc 68
+    r = write 2 mrc_e_dmag 0 len mrc_e_dmag
+    ret 68
+  end
+  if eq rc 69
+    r = write 2 mrc_e_ddom 0 len mrc_e_ddom
+    ret 69
+  end
+  if eq rc 70
+    r = write 2 mrc_e_zero 0 len mrc_e_zero
+    ret 70
+  end
+  r = write 1 mrc_ok_pre 0 len mrc_ok_pre
+  mrc_write_u64 1 get mrc_nrows 0
+  r = write 1 mrc_nl 0 len mrc_nl
+  ret 0
+end

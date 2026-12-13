@@ -1,0 +1,528 @@
+=== magic_registry_check (pinned omc 6ac2b1e7) ===
+{"tool":"omega-inspector","command":"scan","engine":"pnp","rc":0,"verdict":"CLEAN","functions":9,"edges":8,"max_regs":8,"reg_warn":0,"reg_over":0,"spill_regs":0,"param_over6":0,"decl_after_fn":0,"nested_new":0,"long_ident":0,"eager_bounds":0,"unbounded_while":0,"witt_xor_guard":0,"call_cycles":0,"zeon_retry_trap":0,"err16_syntax":0,"err11_ambig":0,"err9_params":0,"err25_target":0}
+BUILD_OK bytes=6044 sha256=5eb741f1bd034ff2c7cc326abe03a39258ddc61a28a40ad7c0acf5ffeefa3cd1
+PASS magic_registry_check rows=33
+FAIL magic_registry_check: duplicate magic detected
+NEG_DUP_MAGIC_RC=68
+FAIL magic_registry_check: duplicate domain_tag detected
+NEG_DUP_DOM_RC=69
+FAIL magic_registry_check: expected 7 non-empty tab-separated columns
+NEG_BAD_COL_RC=67
+=== GATE: doctrine ===
+AIEN-OBS doctrine_sha256 "14eb7d84c4ab9d3808179739e6ae4c64dfd2956f2bdf6f6446e421611d496edb"
+----------------------------------------------------------------------
+check_doctrine: scanned 30 files; 0 failure(s); 0 deferred finding(s).
+check_doctrine: PASS
+AIEN-OBS doctrine_exit 0
+=== GATE: name-check ===
+AIEN-OBS name_check_base "593edc69087d70450ae28befbe1185484cf21027"
+AIEN-OBS name_check_sha256 "f5af8a80b30334f4839bc1fe37bb403e9e0b60fbdce06165c0b1c5d8ebd7fc2d"
+AIEN-OBS name_check_fixtures 6
+name-check: PASS (0 added lines checked)
+AIEN-OBS name_check_exit 0
+=== GATE: capreg ===
+AIEN-OBS capreg_good_exit 0
+AIEN-OBS capreg_good_view_exit 0
+AIEN-OBS capreg_bad_fixtures_refused 22
+AIEN-OBS capreg_bad_fixtures_total 22
+AIEN-OBS capreg_register_verify_exit 0
+AIEN-OBS capreg_planted_row_exit 1
+=== GATE: crumb-tool-test ===
+make: Entering directory '/tmp/arch-m0c/tools/crumb'
+cc -std=c11 -O2 -Wall -Wextra -Werror -o crumb crumb.c
+sh test.sh ./crumb
+PASS seed idempotent
+PASS gitignore has .crumb.local
+PASS legacy .crumb untouched
+PASS validate
+PASS hand edits survive reseed
+PASS reseed picks up new file
+crumb: warning: STORE_UNREGISTERED (dry run): coordination store /tmp/tmp.dSJ2LYb368/r/.git/crumb/v1 is store 3073d7c4529887a3c7397d2762fbc297 but no store id is registered; register it: git config crumb.storeId 3073d7c4529887a3c7397d2762fbc297 (strict mode, --strict or CRUMB_STRICT_STORE_ID=1, refuses unregistered stores)
+PASS claim
+crumb: warning: STORE_UNREGISTERED (dry run): coordination store /tmp/tmp.dSJ2LYb368/r/.git/crumb/v1 is store 3073d7c4529887a3c7397d2762fbc297 but no store id is registered; register it: git config crumb.storeId 3073d7c4529887a3c7397d2762fbc297 (strict mode, --strict or CRUMB_STRICT_STORE_ID=1, refuses unregistered stores)
+PASS second claim blocked (exit 2)
+crumb: warning: STORE_UNREGISTERED (dry run): coordination store /tmp/tmp.dSJ2LYb368/r/.git/crumb/v1 is store 3073d7c4529887a3c7397d2762fbc297 but no store id is registered; register it: git config crumb.storeId 3073d7c4529887a3c7397d2762fbc297 (strict mode, --strict or CRUMB_STRICT_STORE_ID=1, refuses unregistered stores)
+PASS claim different target
+crumb: warning: STORE_UNREGISTERED (dry run): coordination store /tmp/tmp.dSJ2LYb368/r/.git/crumb/v1 is store 3073d7c4529887a3c7397d2762fbc297 but no store id is registered; register it: git config crumb.storeId 3073d7c4529887a3c7397d2762fbc297 (strict mode, --strict or CRUMB_STRICT_STORE_ID=1, refuses unregistered stores)
+PASS update
+crumb: warning: STORE_UNREGISTERED (dry run): coordination store /tmp/tmp.dSJ2LYb368/r/.git/crumb/v1 is store 3073d7c4529887a3c7397d2762fbc297 but no store id is registered; register it: git config crumb.storeId 3073d7c4529887a3c7397d2762fbc297 (strict mode, --strict or CRUMB_STRICT_STORE_ID=1, refuses unregistered stores)
+PASS whisper
+crumb: warning: STORE_UNREGISTERED (dry run): coordination store /tmp/tmp.dSJ2LYb368/r/.git/crumb/v1 is store 3073d7c4529887a3c7397d2762fbc297 but no store id is registered; register it: git config crumb.storeId 3073d7c4529887a3c7397d2762fbc297 (strict mode, --strict or CRUMB_STRICT_STORE_ID=1, refuses unregistered stores)
+PASS sniff sees whisper
+crumb: warning: STORE_UNREGISTERED (dry run): coordination store /tmp/tmp.dSJ2LYb368/r/.git/crumb/v1 is store 3073d7c4529887a3c7397d2762fbc297 but no store id is registered; register it: git config crumb.storeId 3073d7c4529887a3c7397d2762fbc297 (strict mode, --strict or CRUMB_STRICT_STORE_ID=1, refuses unregistered stores)
+PASS sniff shows invariants
+crumb: warning: STORE_UNREGISTERED (dry run): coordination store /tmp/tmp.dSJ2LYb368/r/.git/crumb/v1 is store 3073d7c4529887a3c7397d2762fbc297 but no store id is registered; register it: git config crumb.storeId 3073d7c4529887a3c7397d2762fbc297 (strict mode, --strict or CRUMB_STRICT_STORE_ID=1, refuses unregistered stores)
+PASS list
+crumb: warning: STORE_UNREGISTERED (dry run): coordination store /tmp/tmp.dSJ2LYb368/r/.git/crumb/v1 is store 3073d7c4529887a3c7397d2762fbc297 but no store id is registered; register it: git config crumb.storeId 3073d7c4529887a3c7397d2762fbc297 (strict mode, --strict or CRUMB_STRICT_STORE_ID=1, refuses unregistered stores)
+PASS close by non-holder refused
+crumb: warning: STORE_UNREGISTERED (dry run): coordination store /tmp/tmp.dSJ2LYb368/r/.git/crumb/v1 is store 3073d7c4529887a3c7397d2762fbc297 but no store id is registered; register it: git config crumb.storeId 3073d7c4529887a3c7397d2762fbc297 (strict mode, --strict or CRUMB_STRICT_STORE_ID=1, refuses unregistered stores)
+PASS close
+crumb: warning: STORE_UNREGISTERED (dry run): coordination store /tmp/tmp.dSJ2LYb368/r/.git/crumb/v1 is store 3073d7c4529887a3c7397d2762fbc297 but no store id is registered; register it: git config crumb.storeId 3073d7c4529887a3c7397d2762fbc297 (strict mode, --strict or CRUMB_STRICT_STORE_ID=1, refuses unregistered stores)
+PASS lock released
+PASS history vector written
+crumb: warning: STORE_UNREGISTERED (dry run): coordination store /tmp/tmp.dSJ2LYb368/r/.git/crumb/v1 is store 3073d7c4529887a3c7397d2762fbc297 but no store id is registered; register it: git config crumb.storeId 3073d7c4529887a3c7397d2762fbc297 (strict mode, --strict or CRUMB_STRICT_STORE_ID=1, refuses unregistered stores)
+crumb: warning: STORE_UNREGISTERED (dry run): coordination store /tmp/tmp.dSJ2LYb368/r/.git/crumb/v1 is store 3073d7c4529887a3c7397d2762fbc297 but no store id is registered; register it: git config crumb.storeId 3073d7c4529887a3c7397d2762fbc297 (strict mode, --strict or CRUMB_STRICT_STORE_ID=1, refuses unregistered stores)
+PASS expired lock swept
+PASS bad local refused
+crumb: warning: STORE_UNREGISTERED (dry run): coordination store /tmp/tmp.dSJ2LYb368/rc/.git/crumb/v1 is store c4393f43ad96c83caf3c9bd960af08f9 but no store id is registered; register it: git config crumb.storeId c4393f43ad96c83caf3c9bd960af08f9 (strict mode, --strict or CRUMB_STRICT_STORE_ID=1, refuses unregistered stores)
+PASS T1 claim in worktree A
+crumb: warning: STORE_UNREGISTERED (dry run): coordination store /tmp/tmp.dSJ2LYb368/rc/.git/crumb/v1 is store c4393f43ad96c83caf3c9bd960af08f9 but no store id is registered; register it: git config crumb.storeId c4393f43ad96c83caf3c9bd960af08f9 (strict mode, --strict or CRUMB_STRICT_STORE_ID=1, refuses unregistered stores)
+PASS T1 B sniff sees A's claim (branch A)
+PASS T1 sniff OTHER WORKTREES reports conflict
+PASS T1 state lives in common store, no .crumb.local written
+crumb: warning: STORE_UNREGISTERED (dry run): coordination store /tmp/tmp.dSJ2LYb368/rc/.git/crumb/v1 is store c4393f43ad96c83caf3c9bd960af08f9 but no store id is registered; register it: git config crumb.storeId c4393f43ad96c83caf3c9bd960af08f9 (strict mode, --strict or CRUMB_STRICT_STORE_ID=1, refuses unregistered stores)
+PASS T2 B claim refused (exit 2)
+crumb: warning: STORE_UNREGISTERED (dry run): coordination store /tmp/tmp.dSJ2LYb368/rc/.git/crumb/v1 is store c4393f43ad96c83caf3c9bd960af08f9 but no store id is registered; register it: git config crumb.storeId c4393f43ad96c83caf3c9bd960af08f9 (strict mode, --strict or CRUMB_STRICT_STORE_ID=1, refuses unregistered stores)
+PASS T2 refused via repo-relative form
+crumb: warning: STORE_UNREGISTERED (dry run): coordination store /tmp/tmp.dSJ2LYb368/rc/.git/crumb/v1 is store c4393f43ad96c83caf3c9bd960af08f9 but no store id is registered; register it: git config crumb.storeId c4393f43ad96c83caf3c9bd960af08f9 (strict mode, --strict or CRUMB_STRICT_STORE_ID=1, refuses unregistered stores)
+crumb: warning: STORE_UNREGISTERED (dry run): coordination store /tmp/tmp.dSJ2LYb368/rc/.git/crumb/v1 is store c4393f43ad96c83caf3c9bd960af08f9 but no store id is registered; register it: git config crumb.storeId c4393f43ad96c83caf3c9bd960af08f9 (strict mode, --strict or CRUMB_STRICT_STORE_ID=1, refuses unregistered stores)
+PASS T2 whisper crosses worktrees
+crumb: warning: STORE_UNREGISTERED (dry run): coordination store /tmp/tmp.dSJ2LYb368/rc/.git/crumb/v1 is store c4393f43ad96c83caf3c9bd960af08f9 but no store id is registered; register it: git config crumb.storeId c4393f43ad96c83caf3c9bd960af08f9 (strict mode, --strict or CRUMB_STRICT_STORE_ID=1, refuses unregistered stores)
+PASS T3 non-holder close refused
+crumb: warning: STORE_UNREGISTERED (dry run): coordination store /tmp/tmp.dSJ2LYb368/rc/.git/crumb/v1 is store c4393f43ad96c83caf3c9bd960af08f9 but no store id is registered; register it: git config crumb.storeId c4393f43ad96c83caf3c9bd960af08f9 (strict mode, --strict or CRUMB_STRICT_STORE_ID=1, refuses unregistered stores)
+PASS T3 A closes
+crumb: warning: STORE_UNREGISTERED (dry run): coordination store /tmp/tmp.dSJ2LYb368/rc/.git/crumb/v1 is store c4393f43ad96c83caf3c9bd960af08f9 but no store id is registered; register it: git config crumb.storeId c4393f43ad96c83caf3c9bd960af08f9 (strict mode, --strict or CRUMB_STRICT_STORE_ID=1, refuses unregistered stores)
+PASS T3 B claim succeeds after release
+crumb: warning: STORE_UNREGISTERED (dry run): coordination store /tmp/tmp.dSJ2LYb368/rc/.git/crumb/v1 is store c4393f43ad96c83caf3c9bd960af08f9 but no store id is registered; register it: git config crumb.storeId c4393f43ad96c83caf3c9bd960af08f9 (strict mode, --strict or CRUMB_STRICT_STORE_ID=1, refuses unregistered stores)
+crumb: warning: STORE_UNREGISTERED (dry run): coordination store /tmp/tmp.dSJ2LYb368/rc/.git/crumb/v1 is store c4393f43ad96c83caf3c9bd960af08f9 but no store id is registered; register it: git config crumb.storeId c4393f43ad96c83caf3c9bd960af08f9 (strict mode, --strict or CRUMB_STRICT_STORE_ID=1, refuses unregistered stores)
+crumb: warning: STORE_UNREGISTERED (dry run): coordination store /tmp/tmp.dSJ2LYb368/rc/.git/crumb/v1 is store c4393f43ad96c83caf3c9bd960af08f9 but no store id is registered; register it: git config crumb.storeId c4393f43ad96c83caf3c9bd960af08f9 (strict mode, --strict or CRUMB_STRICT_STORE_ID=1, refuses unregistered stores)
+crumb: warning: STORE_UNREGISTERED (dry run): coordination store /tmp/tmp.dSJ2LYb368/rc/.git/crumb/v1 is store c4393f43ad96c83caf3c9bd960af08f9 but no store id is registered; register it: git config crumb.storeId c4393f43ad96c83caf3c9bd960af08f9 (strict mode, --strict or CRUMB_STRICT_STORE_ID=1, refuses unregistered stores)
+PASS T4 independent targets both survive
+crumb: warning: STORE_UNREGISTERED (dry run): coordination store /tmp/tmp.dSJ2LYb368/rc/.git/crumb/v1 is store c4393f43ad96c83caf3c9bd960af08f9 but no store id is registered; register it: git config crumb.storeId c4393f43ad96c83caf3c9bd960af08f9 (strict mode, --strict or CRUMB_STRICT_STORE_ID=1, refuses unregistered stores)
+crumb: warning: STORE_UNREGISTERED (dry run): coordination store /tmp/tmp.dSJ2LYb368/rc/.git/crumb/v1 is store c4393f43ad96c83caf3c9bd960af08f9 but no store id is registered; register it: git config crumb.storeId c4393f43ad96c83caf3c9bd960af08f9 (strict mode, --strict or CRUMB_STRICT_STORE_ID=1, refuses unregistered stores)
+crumb: warning: STORE_UNREGISTERED (dry run): coordination store /tmp/tmp.dSJ2LYb368/rc/.git/crumb/v1 is store c4393f43ad96c83caf3c9bd960af08f9 but no store id is registered; register it: git config crumb.storeId c4393f43ad96c83caf3c9bd960af08f9 (strict mode, --strict or CRUMB_STRICT_STORE_ID=1, refuses unregistered stores)
+crumb: warning: STORE_UNREGISTERED (dry run): coordination store /tmp/tmp.dSJ2LYb368/rc/.git/crumb/v1 is store c4393f43ad96c83caf3c9bd960af08f9 but no store id is registered; register it: git config crumb.storeId c4393f43ad96c83caf3c9bd960af08f9 (strict mocrumb: warning: STORE_UNREGISTERED (dry run): coordination store /tmp/tmp.dSJ2LYb368/rc/.git/crumb/v1 is store c4393f43ad96c83cade, --strict or CRUMB_STRICT_STORE_ID=1, refuses unregistered stores)
+f3c9bd960af08f9 but no store id is registered; register it: git config crumb.storeId c4393f43ad96c83caf3c9bd960af08f9 (strict mode, --strict or CRUMB_STRICT_STORE_ID=1, refuses unregistered stores)
+crumb: warning: STORE_UNREGISTERED (dry run): coordination store /tmp/tmp.dSJ2LYb368/rc/.git/crumb/v1 is store c4393f43ad96c83caf3c9bd960af08f9 but no store id is registered; register it: git config crumb.storeId c4393f43ad96c83caf3c9bd960af08f9 (strict mode, --strict or CRUMB_STRICT_STORE_ID=1, refuses unregistered stores)
+crumb: warning: STORE_UNREGISTERED (dry run): coordination store /tmp/tmp.dSJ2LYb368/rc/.git/crumb/v1 is store c4393f43ad96c83caf3c9bd960af08f9 but no store id is registered; register it: git config crumb.storeId c4393f43ad96c83caf3c9bd960af08f9 (strict mode, --strict or CRUMB_STRICT_STORE_ID=1, refuses unregistered stores)
+crumb: warning: STORE_UNREGISTERED (dry run): coordination store /tmp/tmp.dSJ2LYb368/rc/.git/crumb/v1 is store c4393f43ad96c83caf3c9bd960af08f9 but no store id is registered; register it: git config crumb.storeId c4393f43ad96c83caf3c9bd960af08f9 (strict mode, --strict or CRUMB_STRICT_STORE_ID=1, refuses unregistered stores)
+crumb: warning: STORE_UNREGISTERED (dry run): coordination store /tmp/tmp.dSJ2LYb368/rc/.git/crumb/v1 is store c4393f43ad96c83caf3c9bd960af08f9 but no store id is registered; register it: git config crumb.storeId c4393f43ad96c83caf3c9bd960af08f9 (strict mocrumb: warning: STORE_UNREGISTERED (dry run): coordination store /tmp/tmp.dSJ2LYb368/rc/.git/crumb/v1 is store c4393f43ad96c83cade, --strict or CRUMB_STRICT_STORE_ID=1, refuses unregistered stores)
+f3c9bd960af08f9 but no store id is registered; register it: git config crumb.storeId c4393f43ad96c83caf3c9bd960af08f9 (strict mode, --strict or CRUMB_STRICT_STORE_ID=1, refuses unregistered stores)
+crumb: warning: STORE_UNREGISTERED (dry run): coordination store /tmp/tmp.dSJ2LYb368/rc/.git/crumb/v1 is store c4393f43ad96c83caf3c9bd960af08f9 but no store id is registered; register it: git config crumb.storeId c4393f43ad96c83caf3c9bd960af08f9 (strict mode, --strict or CRUMB_STRICT_STORE_ID=1, refuses unregistered stores)
+PASS T5 8 concurrent claims on 8 targets: 8 locks survive
+crumb: warning: STORE_UNREGISTERED (dry run): coordination store /tmp/tmp.dSJ2LYb368/rc/.git/crumb/v1 is store c4393f43ad96c83caf3c9bd960af08f9 but no store id is registered; register it: git config crumb.storeId c4393f43ad96c83caf3c9bd960af08f9 (strict mode, --strict or CRUMB_STRICT_STORE_ID=1, refuses unregistered stores)
+crumb: warning: STORE_UNREGISTERED (dry run): coordination store /tmp/tmp.dSJ2LYb368/rc/.git/crumb/v1 is store c4393f43ad96c83caf3c9bd960af08f9 but no store id is registered; register it: git config crumb.storeId c4393f43ad96c83caf3c9bd960af08f9 (strict mode, --strict or CRUMB_STRICT_STORE_ID=1, refuses unregistered stores)
+crumb: warning: STORE_UNREGISTERED (dry run): coordination store /tmp/tmp.dSJ2LYb368/rc/.git/crumb/v1 is store c4393f43ad96c83caf3c9bd960af08f9 but no store id is registered; register it: git config crumb.storeId c4393f43ad96c83caf3c9bd960af08f9 (strict mode, --strict or CRUMB_STRICT_STORE_ID=1, refuses unregistered stores)
+crumb: warning: STORE_UNREGISTERED (dry run): coordination store /tmp/tmp.dSJ2LYb368/rc/.git/crumb/v1 is store c4393f43ad96c83caf3c9bd960af08f9 but no store id is registered; register it: git config crumb.storeId c4393f43ad96c83caf3c9bd960af08f9 (strict mode, --strict or CRUMB_STRICT_STORE_ID=1, refuses unregistered stores)
+crumb: warning: STORE_UNREGISTERED (dry run): coordination store /tmp/tmp.dSJ2LYb368/rc/.git/crumb/v1 is store c4393f43ad96c83caf3c9bd960af08f9 but no store id is registered; register it: git config crumb.storeId c4393f43ad96c83caf3c9bd960af08f9 (strict mocrumb: warning: STORE_UNREGISTERED (dry run): coordination store /tmp/tmp.dSJ2LYb368/rc/.git/crumb/v1 is store c4393f43ad96c83cade, --strict or CRUMB_STRICT_STORE_ID=1, refuses unregistered stores)
+crumb: warning: STORE_UNREGISTERED (dry run): coordination store /tmp/tmp.dSJ2LYb368/rc/.git/crumb/v1 is store c4393f43ad96c83caf3c9bd960af08f9 but no store id is registered; register it: git config crumb.storeId c4393f43ad96c83caf3c9bd960af08f9 (strict mode, --strict or CRUMB_STRICT_STORE_ID=1, refuses unregistered stores)
+f3c9bd960af08f9 but no store id is registered; register it: git config crumb.storeId c4393f43ad96c83caf3c9bd960af08f9 (strict mode, --strict or CRUMB_STRICT_STORE_ID=1, refuses unregistered stores)
+crumb: warning: STORE_UNREGISTERED (dry run): coordination store /tmp/tmp.dSJ2LYb368/rc/.git/crumb/v1 is store c4393f43ad96c83caf3c9bd960af08f9 but no store id is registered; register it: git config crumb.storeId c4393f43ad96c83caf3c9bd960af08f9 (strict mode, --strict or CRUMB_STRICT_STORE_ID=1, refuses unregistered stores)
+PASS T5 8 racers on one target: exactly 1 wins, 7 exit 2
+crumb: warning: STORE_UNREGISTERED (dry run): coordination store /tmp/tmp.dSJ2LYb368/rc/.git/crumb/v1 is store c4393f43ad96c83caf3c9bd960af08f9 but no store id is registered; register it: git config crumb.storeId c4393f43ad96c83caf3c9bd960af08f9 (strict mode, --strict or CRUMB_STRICT_STORE_ID=1, refuses unregistered stores)
+PASS T5 exactly one lock record for raced target
+crumb: warning: STORE_UNREGISTERED (dry run): coordination store /tmp/tmp.dSJ2LYb368/rc/.git/crumb/v1 is store c4393f43ad96c83caf3c9bd960af08f9 but no store id is registered; register it: git config crumb.storeId c4393f43ad96c83caf3c9bd960af08f9 (strict mode, --strict or CRUMB_STRICT_STORE_ID=1, refuses unregistered stores)
+crumb: warning: STORE_UNREGISTERED (dry run): coordination store /tmp/tmp.dSJ2LYb368/rc/.git/crumb/v1 is store c4393f43ad96c83caf3c9bd960af08f9 but no store id is registered; register it: git config crumb.storeId c4393f43ad96c83caf3c9bd960af08f9 (strict mode, --strict or CRUMB_STRICT_STORE_ID=1, refuses unregistered stores)
+PASS T6 expired lock pruned, other worktree claims
+crumb: warning: STORE_UNREGISTERED (dry run): coordination store /tmp/tmp.dSJ2LYb368/rc/.git/crumb/v1 is store c4393f43ad96c83caf3c9bd960af08f9 but no store id is registered; register it: git config crumb.storeId c4393f43ad96c83caf3c9bd960af08f9 (strict mode, --strict or CRUMB_STRICT_STORE_ID=1, refuses unregistered stores)
+PASS T6 dead agent's lock gone from sniff
+crumb: warning: STORE_UNREGISTERED (dry run): coordination store /tmp/tmp.dSJ2LYb368/rc/.git/crumb/v1 is store c4393f43ad96c83caf3c9bd960af08f9 but no store id is registered; register it: git config crumb.storeId c4393f43ad96c83caf3c9bd960af08f9 (strict mode, --strict or CRUMB_STRICT_STORE_ID=1, refuses unregistered stores)
+PASS T7 absolute path in A normalised to src/abs.c
+crumb: warning: STORE_UNREGISTERED (dry run): coordination store /tmp/tmp.dSJ2LYb368/rc/.git/crumb/v1 is store c4393f43ad96c83caf3c9bd960af08f9 but no store id is registered; register it: git config crumb.storeId c4393f43ad96c83caf3c9bd960af08f9 (strict mode, --strict or CRUMB_STRICT_STORE_ID=1, refuses unregistered stores)
+PASS T7 same file via B's absolute path is the same lock
+crumb: warning: STORE_UNREGISTERED (dry run): coordination store /tmp/tmp.dSJ2LYb368/rc/.git/crumb/v1 is store c4393f43ad96c83caf3c9bd960af08f9 but no store id is registered; register it: git config crumb.storeId c4393f43ad96c83caf3c9bd960af08f9 (strict mode, --strict or CRUMB_STRICT_STORE_ID=1, refuses unregistered stores)
+PASS T7 ../ and ./ collapse to the same lock
+PASS T7 path outside this worktree refused
+PASS agent record carries session id (agent@host), not a PID
+crumb: warning: STORE_UNREGISTERED (dry run): coordination store /tmp/tmp.dSJ2LYb368/rc/.git/crumb/v1 is store c4393f43ad96c83caf3c9bd960af08f9 but no store id is registered; register it: git config crumb.storeId c4393f43ad96c83caf3c9bd960af08f9 (strict mode, --strict or CRUMB_STRICT_STORE_ID=1, refuses unregistered stores)
+PASS CRUMB_SESSION overrides session id
+crumb: warning: STORE_UNREGISTERED (dry run): coordination store /tmp/tmp.dSJ2LYb368/rc/.git/crumb/v1 is store c4393f43ad96c83caf3c9bd960af08f9 but no store id is registered; register it: git config crumb.storeId c4393f43ad96c83caf3c9bd960af08f9 (strict mode, --strict or CRUMB_STRICT_STORE_ID=1, refuses unregistered stores)
+crumb: warning: STORE_UNREGISTERED (dry run): coordination store /tmp/tmp.dSJ2LYb368/rc/.git/crumb/v1 is store c4393f43ad96c83caf3c9bd960af08f9 but no store id is registered; register it: git config crumb.storeId c4393f43ad96c83caf3c9bd960af08f9 (strict mode, --strict or CRUMB_STRICT_STORE_ID=1, refuses unregistered stores)
+PASS T8 sniff reads legacy .crumb.local (in memory)
+PASS T8 sniff does not write the store
+crumb: warning: STORE_UNREGISTERED (dry run): coordination store /tmp/tmp.dSJ2LYb368/rc/.git/crumb/v1 is store c4393f43ad96c83caf3c9bd960af08f9 but no store id is registered; register it: git config crumb.storeId c4393f43ad96c83caf3c9bd960af08f9 (strict mode, --strict or CRUMB_STRICT_STORE_ID=1, refuses unregistered stores)
+crumb: warning: STORE_UNREGISTERED (dry run): coordination store /tmp/tmp.dSJ2LYb368/rc/.git/crumb/v1 is store c4393f43ad96c83caf3c9bd960af08f9 but no store id is registered; register it: git config crumb.storeId c4393f43ad96c83caf3c9bd960af08f9 (strict mode, --strict or CRUMB_STRICT_STORE_ID=1, refuses unregistered stores)
+PASS T8 legacy lock imported with provenance (worktree path)
+PASS T8 legacy never overrides newer shared lock
+PASS T8 legacy whisper imported
+crumb: warning: STORE_UNREGISTERED (dry run): coordination store /tmp/tmp.dSJ2LYb368/rc/.git/crumb/v1 is store c4393f43ad96c83caf3c9bd960af08f9 but no store id is registered; register it: git config crumb.storeId c4393f43ad96c83caf3c9bd960af08f9 (strict mode, --strict or CRUMB_STRICT_STORE_ID=1, refuses unregistered stores)
+PASS T8 imported lock blocks other worktree
+PASS T8 legacy file left in place
+crumb: warning: STORE_UNREGISTERED (dry run): coordination store /tmp/tmp.dSJ2LYb368/rc/.git/crumb/v1 is store c4393f43ad96c83caf3c9bd960af08f9 but no store id is registered; register it: git config crumb.storeId c4393f43ad96c83caf3c9bd960af08f9 (strict mode, --strict or CRUMB_STRICT_STORE_ID=1, refuses unregistered stores)
+PASS T8 import is one-time (no duplicates)
+PASS non-git dir keeps .crumb.local, sniff reports none
+PASS backfill: PR 7 + sha in src/.crumb
+PASS BACKFILL.md lists commit
+PASS backfill idempotent
+crumb: warning: STORE_UNREGISTERED (dry run): coordination store /tmp/tmp.dSJ2LYb368/r/.git/crumb/v1 is store 3073d7c4529887a3c7397d2762fbc297 but no store id is registered; register it: git config crumb.storeId 3073d7c4529887a3c7397d2762fbc297 (strict mode, --strict or CRUMB_STRICT_STORE_ID=1, refuses unregistered stores)
+PASS explain prints section: NEAREST CRUMB
+PASS explain prints section: INHERITED INVARIANTS
+PASS explain prints section: SHARED COORDINATION
+PASS explain prints section: RECENT COMMITS
+PASS explain prints section: EVIDENCE REFERENCES
+PASS explain prints section: NEWEST CONTINUATION
+PASS explain shows nearest .crumb purpose + invariants
+PASS explain lists commits touching the path
+crumb: warning: STORE_UNREGISTERED (dry run): coordination store /tmp/tmp.dSJ2LYb368/r/.git/crumb/v1 is store 3073d7c4529887a3c7397d2762fbc297 but no store id is registered; register it: git config crumb.storeId 3073d7c4529887a3c7397d2762fbc297 (strict mode, --strict or CRUMB_STRICT_STORE_ID=1, refuses unregistered stores)
+PASS explain accepts a file
+crumb: warning: STORE_UNREGISTERED (dry run): coordination store /tmp/tmp.dSJ2LYb368/r/.git/crumb/v1 is store 3073d7c4529887a3c7397d2762fbc297 but no store id is registered; register it: git config crumb.storeId 3073d7c4529887a3c7397d2762fbc297 (strict mode, --strict or CRUMB_STRICT_STORE_ID=1, refuses unregistered stores)
+PASS explain quotes hostile tracked pathname
+crumb: warning: STORE_UNREGISTERED (dry run): coordination store /tmp/tmp.dSJ2LYb368/r/.git/crumb/v1 is store 3073d7c4529887a3c7397d2762fbc297 but no store id is registered; register it: git config crumb.storeId 3073d7c4529887a3c7397d2762fbc297 (strict mode, --strict or CRUMB_STRICT_STORE_ID=1, refuses unregistered stores)
+PASS explain ordinary pathname control
+PASS explain: no continuation yet
+crumb: warning: STORE_UNREGISTERED (dry run): coordination store /tmp/tmp.dSJ2LYb368/r/.git/crumb/v1 is store 3073d7c4529887a3c7397d2762fbc297 but no store id is registered; register it: git config crumb.storeId 3073d7c4529887a3c7397d2762fbc297 (strict mode, --strict or CRUMB_STRICT_STORE_ID=1, refuses unregistered stores)
+crumb: warning: STORE_UNREGISTERED (dry run): coordination store /tmp/tmp.dSJ2LYb368/r/.git/crumb/v1 is store 3073d7c4529887a3c7397d2762fbc297 but no store id is registered; register it: git config crumb.storeId 3073d7c4529887a3c7397d2762fbc297 (strict mode, --strict or CRUMB_STRICT_STORE_ID=1, refuses unregistered stores)
+crumb: warning: STORE_UNREGISTERED (dry run): coordination store /tmp/tmp.dSJ2LYb368/r/.git/crumb/v1 is store 3073d7c4529887a3c7397d2762fbc297 but no store id is registered; register it: git config crumb.storeId 3073d7c4529887a3c7397d2762fbc297 (strict mode, --strict or CRUMB_STRICT_STORE_ID=1, refuses unregistered stores)
+PASS explain shows shared locks + whispers
+crumb: warning: STORE_UNREGISTERED (dry run): coordination store /tmp/tmp.dSJ2LYb368/r/.git/crumb/v1 is store 3073d7c4529887a3c7397d2762fbc297 but no store id is registered; register it: git config crumb.storeId 3073d7c4529887a3c7397d2762fbc297 (strict mode, --strict or CRUMB_STRICT_STORE_ID=1, refuses unregistered stores)
+PASS explain surfaces continuation whose owned_paths match
+PASS explain ignores continuation about another path
+crumb: warning: STORE_UNREGISTERED (dry run): coordination store /tmp/tmp.dSJ2LYb368/r/.git/crumb/v1 is store 3073d7c4529887a3c7397d2762fbc297 but no store id is registered; register it: git config crumb.storeId 3073d7c4529887a3c7397d2762fbc297 (strict mode, --strict or CRUMB_STRICT_STORE_ID=1, refuses unregistered stores)
+PASS explain matches via coordination.scope
+PASS explain on missing path fails
+PASS C3 sha256 known vector (abc)
+PASS C3 sha256 matches sha256sum on 300 KB
+PASS C3 status: fresh crumbs are UNCOMPILED
+PASS C3 verify exits 1 on uncompiled crumbs
+PASS C3 compile runs
+PASS C3 fixed point: second compile rewrites 0
+PASS C3 verify OK after compile
+PASS C3 empty commit keeps verify OK (stamps are not inputs)
+PASS C3 touching src/deep/b.c: STALE is exactly src/deep, src and the root (ancestors only)
+PASS C3 sibling dirs stay current
+PASS C3 compile after the change: verify OK again
+PASS C3 verify stays OK after the compiled change is committed (last_commit is not an input, D3a)
+PASS C3 propose prints PROPOSED
+PASS C3 propose never changes .purpose, writes extensions.proposed
+PASS C3 compile never touches the semantic kernel
+PASS C3 context prints section: TREE
+PASS C3 context prints section: YOUR TASK TOUCHES
+PASS C3 context prints section: READ THESE CRUMBS
+PASS C3 context prints section: CURRENT CONFLICTS
+PASS C3 context prints section: RELEVANT CONTINUATION
+PASS C3 propose does not stale crumbs (proposal is not a digest input)
+PASS C3 context freshness: STALE: n (run crumb compile)
+PASS C3 context freshness: CURRENT at HEAD <sha>
+PASS C3 context recommends the path's ancestor crumbs
+PASS C3 context shows PROPOSED purpose for a child without .purpose
+crumb: warning: STORE_UNREGISTERED (dry run): coordination store /tmp/tmp.dSJ2LYb368/cc3/.git/crumb/v1 is store 77e231d4a9eb2f83ca42602552968e42 but no store id is registered; register it: git config crumb.storeId 77e231d4a9eb2f83ca42602552968e42 (strict mode, --strict or CRUMB_STRICT_STORE_ID=1, refuses unregistered stores)
+crumb: warning: STORE_UNREGISTERED (dry run): coordination store /tmp/tmp.dSJ2LYb368/cc3/.git/crumb/v1 is store 77e231d4a9eb2f83ca42602552968e42 but no store id is registered; register it: git config crumb.storeId 77e231d4a9eb2f83ca42602552968e42 (strict mode, --strict or CRUMB_STRICT_STORE_ID=1, refuses unregistered stores)
+PASS C3 context lists a shared-store lock on the path
+crumb: warning: STORE_UNREGISTERED (dry run): coordination store /tmp/tmp.dSJ2LYb368/cc3/.git/crumb/v1 is store 77e231d4a9eb2f83ca42602552968e42 but no store id is registered; register it: git config crumb.storeId 77e231d4a9eb2f83ca42602552968e42 (strict mode, --strict or CRUMB_STRICT_STORE_ID=1, refuses unregistered stores)
+PASS C3 context ignores locks elsewhere
+crumb: warning: STORE_UNREGISTERED (dry run): coordination store /tmp/tmp.dSJ2LYb368/cc3/.git/crumb/v1 is store 77e231d4a9eb2f83ca42602552968e42 but no store id is registered; register it: git config crumb.storeId 77e231d4a9eb2f83ca42602552968e42 (strict mode, --strict or CRUMB_STRICT_STORE_ID=1, refuses unregistered stores)
+crumb: warning: STORE_UNREGISTERED (dry run): coordination store /tmp/tmp.dSJ2LYb368/cc3/.git/crumb/v1 is store 77e231d4a9eb2f83ca42602552968e42 but no store id is registered; register it: git config crumb.storeId 77e231d4a9eb2f83ca42602552968e42 (strict mode, --strict or CRUMB_STRICT_STORE_ID=1, refuses unregistered stores)
+PASS C3 context output is bounded
+PASS C3 D7 new crumb under an uncrumbed dir stales itself, its nearest crumbed ancestor and the root
+PASS C3 D7 verify OK after compiling the deep crumb
+PASS C3 D7 fixed point holds with a deep child
+PASS C3 D7 deep crumb is listed as child "mid/leaf" of src (path relative to the parent crumb)
+PASS C3 D7 the uncrumbed directory itself is not a child
+PASS C3 D7 deleting the deep crumb stales src and the root (orphan deletion is visible)
+PASS C3 D7 verify exits 1 after the orphan deletion
+PASS C3 D7 recompile after the deletion returns to OK
+PASS C3 D7 deleted deep crumb is gone from src children
+On branch main
+nothing to commit, working tree clean
+PASS C3 D10 adding .crumbignore stales only the parent and its ancestors (children list changed)
+PASS C3 D10 compile never rewrites a .crumb under an ignored subtree
+PASS C3 D10 ignored directory is not a child of its parent
+PASS C3 D10 status does not list the ignored directory
+PASS C3 D10 a file under the ignored subtree still stales the enclosing crumbs, never the ignored one
+PASS C3 D10 ignored crumb still untouched after that compile
+PASS C3 D10 removing .crumbignore and recompiling returns to OK
+PASS 355 .crumb under target/, node_modules/ and a gitignored dir are byte-identical after compile
+PASS 355 source crumbs are still compiled
+PASS 355 a directory named target that holds tracked files is real source and is still compiled
+PASS 355 status ignores the build dirs
+PASS 355 verify ignores the build dirs
+PASS 355 status still lists the tracked target dir
+PASS 355 build dirs are not children of the root crumb
+PASS 355 verify OK after compile
+PASS 355 changing files inside build dirs does not stale anything
+PASS AM1 legacy repo (no root marker): verify output unchanged
+PASS AM1 RED reproduced on legacy: unrelated PR conflicts after the first lands (in: .crumb )
+PASS AM1 migrate rewrites every crumb once
+PASS AM1 migrate is idempotent
+PASS AM1 no committed crumb carries extensions.generated
+PASS AM1 root crumb carries generated_policy on-demand
+PASS AM1 migrate never touches the semantic kernel
+PASS AM1 verify OK and prints the same root digest the legacy root crumb held (provenance kept)
+PASS AM1 verify prints one line (verify.rs readiness note)
+PASS AM1 digest prints the generated block on demand
+PASS AM1 GREEN: after migration the unrelated PR merges cleanly
+PASS AM1 GREEN: merged main verifies with no recompile
+PASS AM1 neither PR changed any .crumb
+PASS AM1 a source change keeps verify OK and moves the computed root digest
+PASS AM1 a re-added generated block (old tool) fails verify, exit 1
+PASS AM1 compile strips it and verify is OK again
+PASS AM1 status and context report CURRENT
+PASS AM1 deleting a crumb moves the root digest (D7 deletion still visible)
+PASS AM1 a crumb that is not JSON fails verify
+PASS C3 differential on scratch repo: generated blocks identical to crumb-compile.sh
+PASS C3 each tool verifies the other's output
+PASS C3 differential on this repo: generated blocks identical
+PASS C3 whole .crumb file byte-identical apart from compiled_at (same commit stamp)
+PASS #234 unregistered: claim/update/whisper/close/sniff/list stdout identical to e6e48a0
+PASS #234 unregistered: every dirs/ and agents/ record byte-identical to e6e48a0 (timestamps masked)
+PASS #234 registered: stdout and records identical to e6e48a0
+PASS #234 only addition on disk: STORE_ID marker (synapse-coord format)
+PASS #234 dry-run warning only on stderr, only when unregistered
+PASS #234 STORE_ID never appears in records
+sh test-continuation.sh ./crumb
+fill in the record, then: crumb checkpoint --seal <id> t9-agent
+PASS T9 checkpoint creates record in <coordination root>/continuations
+PASS T9 record pins HEAD and reason
+PASS T9 seal succeeds
+PASS T9 LATEST updated in the shared store
+PASS T9 resume prints STALE for repo HEAD
+PASS T9 resume status NEEDS_REVIEW
+PASS T9 findings recorded in the record
+PASS T9 missing cc.sh gives a clear error naming the path
+sh test-hostile.sh ./crumb
+crumb under test: /tmp/arch-m0c/tools/crumb/crumb (watchdog 5s, 1 GiB limit)
+PASS H1 FIFO dirs/src.json: sniff refused (exit 4), no hang
+PASS H1 FIFO dirs/src.json: claim from linked worktree refused, no hang
+PASS H1 FIFO left in place (never replaced)
+PASS H2 FIFO agents/*.json: claim refused, no hang
+PASS H3 symlink dirs/src.json -> /dev/zero: refused, no unbounded read
+PASS H3 symlink left as found
+PASS H4 symlink agents/*.json -> /dev/zero: claim refused
+PASS H5 oversize record (> 1 MiB) refused
+PASS H5 oversize record left byte-identical
+PASS H5 record of exactly 1 MiB still accepted (cap is inclusive)
+PASS H6 directory planted as .lock: named refusal, left in place
+PASS H7 FIFO planted as .lock: refused, no hang
+PASS H8 symlinked .lock: refused, link target never created
+PASS H9 symlinked directory under dirs/ is not walked (its records stay invisible)
+PASS H9 record path through a symlinked directory refused, nothing written outside the store
+PASS H10 FIFO planted as STORE_ID: refused, no hang, left in place
+PASS H11 foreign STORE_ID content refused (exit 3), never rewritten
+PASS H12 FIFO in continuations/: explain refused, no hang
+PASS S1 compatibility: first mutation of an unregistered store writes the synapse-coord marker format
+PASS S1 compatibility: unregistered store with a marker works and warns (dry run)
+PASS S2 registered correct root: linked worktree sees the same holder, no warning
+PASS S2 strict mode accepts the registered correct root
+PASS S3 deliberately wrong registered root refused (exit 3), its files unchanged
+PASS S3 read-only sniff refuses the wrong root too
+PASS S4 registered id but missing root: refused, nothing created
+PASS S4 registered id, store without marker: refused, marker never created
+PASS S5 strict (CRUMB_STRICT_STORE_ID=1) refuses an unregistered root, creates nothing
+PASS S5 strict (--strict) refuses an unregistered root on read too
+PASS S6 CRUMB_EXPECT_STORE_ID overrides git config crumb.storeId
+PASS S6 malformed expected id refused (exit 3)
+PASS S6 store-id prints the registered id
+hostile/identity: ALL PASS
+sh test-namespace.sh ./crumb
+crumb under test: /tmp/arch-m0c/tools/crumb/crumb
+PASS N1 store-init writes LAYOUT crumb-coord-layout/2 and repos/ under the shared root
+PASS N1 repo id derived from the origin URL as lowercase owner/repo
+PASS N1 store-init is idempotent (LAYOUT and STORE_ID unchanged)
+PASS N2 alice claims src/a.c in repo one (generation 1)
+PASS N2 bob claims src/a.c in repo two: no collision across repositories
+PASS N2 check in repo two sees only repo two's holder
+PASS N2 check in repo one: alice holds it
+PASS N2 records live in repos/<owner>/<repo>/ namespaces, nothing flat at the root
+PASS N3 8 concurrent claims from two independent clones: exactly 1 exit 0, 7 exit 2
+PASS N3 both clones agree on the single holder (racer8)
+PASS N3 https://github.com/Acme/Widget.git and git@github.com:acme/widget.git are one namespace
+PASS N4 linked worktree sees alice's lease (BLOCKED, exit 2)
+PASS N4 check from the linked worktree: HELD line shape
+PASS N4 a different file is free from the worktree
+PASS N5 claim of src refused: another agent holds a descendant (exit 2, BLOCKED shape)
+PASS N5 claim of . (whole repository) refused while any lease exists
+PASS N5 an unrelated subtree is free
+PASS N5 claim under another agent's directory lease refused (ancestor overlap)
+PASS N5 check covers a file through an ancestor directory lease
+PASS N5 the same agent may nest a lease inside its own
+PASS N5 check reports the nearest other holder
+PASS N6 first acquisition is generation 1; renewal by the valid holder keeps it
+PASS N6 takeover after release: generation 2
+PASS N6 re-acquire after expiry: generation 3
+PASS N6 check --generation 3 matches (exit 0)
+PASS N6 check --generation 2 against generation 3: REFUSED generation 3!=2 (exit 2)
+PASS N6 non-numeric --generation is a usage error (exit 1)
+PASS N6 unknown check option is a usage error (exit 1)
+PASS N7 check at acquired+ttl: still HELD (exit 0), expires = acquired+ttl
+PASS N7 check at acquired+ttl+1: REFUSED expired (exit 2)
+PASS N7 claim by another agent at acquired+ttl: BLOCKED
+PASS N7 check never prunes the expired lease (store byte-identical)
+PASS N7 claim at acquired+ttl+1 succeeds with generation 2
+PASS N8 check on a never-used store: REFUSED absent (exit 2), creates nothing
+PASS N8 layout-1 store: check by another agent REFUSED held-by (exit 2)
+PASS N8 a lease on a file does not cover its directory
+PASS N8 target outside the repository: exit 1
+PASS N8 check outside any git repository: exit 1 (no .crumb.local fallback)
+PASS N9 enforcement refuses agent ids that would be rewritten (space, /, leading _ or ., :, 161 chars): exit 1
+PASS N9 a 160-character id is accepted
+PASS N9 a@b and a_b are two identities with two records (no sanitising alias)
+PASS N9 a_b does not inherit a@b's lease
+PASS N9 duplicate agent identity: a second session presenting the same id is refused (exit 2)
+PASS N9 the owning session keeps working
+PASS N9 enforcement refuses ttl 0 (ttl_seconds must be positive)
+PASS N10 11 malformed lease variants: check and claim exit 1 (MALFORMED_LEASE), record untouched, no takeover
+PASS N10 an expired but malformed lease is not swept by an unrelated claim (exit 1)
+PASS N10 locks of the wrong type: exit 1
+PASS N10 outside enforcement too, check refuses a lease without a holder (exit 1)
+PASS N11 chmod 000 dirs/src: enforcement-mode claim exits 1 (STORE_UNREADABLE), not empty
+PASS N11 check through the unreadable directory: exit 1
+PASS N11 sniff in enforcement mode: exit 1
+PASS N11 outside enforcement: the same failure is a stderr warning, never silent
+PASS N12 STORE_ID mismatch: check exit 3
+PASS N12 STORE_ID mismatch: claim exit 3
+PASS N12 FIFO planted as a record: check exit 4, no hang
+PASS N12 enforcement refuses an unregistered store (exit 3)
+PASS N12 unknown LAYOUT content: exit 3, never rewritten
+PASS N12 flat records written into a layout-2 root by an older tool: enforcement exit 3
+PASS N13 CRUMB_ENFORCE=1 outside git: exit 1, no .crumb.local written
+PASS N13 --enforce outside git: exit 1
+PASS N13 control: without enforcement the RFC-0001 fallback still works
+PASS N14 store-init refuses a root with layout-1 records (exit 1), no LAYOUT written
+PASS N14 the layout-1 lease still blocks after the refused init
+PASS N14 enforcement refuses a layout-1 store (exit 3)
+PASS N14 enforcement: claim on layout 1 exit 3
+PASS N15 CRUMB_REPO_ID with three components refused (exit 3)
+PASS N15 a record directory name as second component refused (no nested namespaces)
+PASS N15 layout 2 without origin or crumb.repoId: REPO_ID_MISSING (exit 3), nothing derived from the path
+PASS N15 a local-path origin is never used as an identity
+PASS N15 git config crumb.repoId names the namespace
+PASS N15 CRUMB_REPO_ID overrides git config crumb.repoId
+PASS N16 CRUMB_COORD_ROOT=../relroot means one store whatever the cwd
+PASS N17 8 concurrent claims of one key: exactly 1 exit 0, 7 exit 2
+PASS N17 8 concurrent claims of src and src/a.c (overlapping keys): exactly 1 exit 0
+PASS N18 trace: bob re-acquires src/a.c (generation 2), alice then claims src (generation 1)
+PASS N18 a bare --generation 1 is satisfied by the ancestor lease (why a token must name its key)
+PASS N18 --key src/a.c --generation 1 (the stale token): REFUSED key (exit 2)
+PASS N18 the current token (--key src --generation 1, either order) is HELD (exit 0)
+PASS N18 a repeated --key is a usage error (exit 1)
+PASS N19 Hermes session identity with '_' claims and checks verbatim in enforcement mode
+PASS N20 ancestor claim over a symlinked descendant record directory: exit 4, not granted, store unchanged
+PASS N20 claims of . and of an unrelated key exit 4 too (the record walk never skips)
+PASS N20 check bob src: REFUSED absent (no ancestor lease was granted)
+PASS N20 the link is never followed: link and target left as found
+PASS N20 outside enforcement the unwalked link is a stderr warning, never silent
+PASS N21 _root/a.c lives in dirs/__root.json, root-level README.md in dirs/_root.json (generation 1 each)
+PASS N21 check: _root/a.c and README.md both HELD
+PASS N21 renewals of _root/a.c and README.md keep generation 1
+PASS N21 unrelated claims (src/b.c, root-level other.c) still work
+PASS N21 bob: claim of _root BLOCKED by the descendant, check REFUSED held-by alice
+PASS N21 close of both, then bob takes _root/a.c at generation 2
+PASS N21 check of the new token (--key _root/a.c --generation 2): HELD
+PASS N21 a '_' record name no key maps to (old layout-2 mapping): enforcement exit 1, store unchanged
+PASS N21 a dirs/_root/ subtree is never a key directory: exit 1
+PASS N21 control: layout 1 keeps its historical mapping (dirs/_root.json) byte for byte
+PASS N22 heartbeat expired, lease live: another session of the same id cannot renew it (exit 2)
+PASS N22 the other session's close, update and new claim: exit 2 each, store unchanged
+PASS N22 the owning session renews its lease after its heartbeat expired (generation 1)
+PASS N22 6 malformed agent-record variants (session 42/absent/empty, updated_at, ttl): exit 1 for every session, store unchanged
+PASS N22 a lease without its session: check and claim exit 1 (MALFORMED_LEASE)
+PASS N23 enforced layout-2 store without .lock: check exit 1 (no HELD), lock not created
+PASS N23 the same layout-2 store outside enforcement: exit 1
+PASS N23 a used layout-1 store without .lock: exit 1, lock not created
+PASS N23 control: a never-used compatibility store is still REFUSED absent (exit 2), nothing created
+PASS N24 6 out-of-range or malformed ttls (LONG_MAX, overflow, LONG_MAX/4+1, 315360001, -5, +5): exit 1, store unchanged
+PASS N24 ttl 315360000 (3650 days) is accepted and checks HELD, expires 2037-01-12T08:00:00Z
+PASS N24 the namespace is not poisoned: an unrelated claim succeeds
+PASS N24 update with ttl 0 or 315360001 in enforcement: exit 1, store unchanged
+PASS N24 layout 1 refuses an over-range ttl too (no record written)
+PASS N25 enforcement: a live lease (generation 1) with counter 10: renewal and check exit 1, counter kept
+PASS N25 layout 1: renewal keeps generation 1 and counter 10; the next acquisition is 11, never a reused 2
+PASS N25 control: renewal at generation 2^64-1 keeps it
+PASS N25 control: after 2^64-1 the counter is exhausted (exit 1), store unchanged, never wraps to 0 or 1
+PASS N26 a valueless crumb.enforce key is true (git --bool): ttl 0 refused
+PASS N26 control: a non-boolean crumb.enforce is an error (exit 1), never absent
+PASS N26 control: yes enforces, off does not
+PASS N27 repo ids /single, /acme/rid, -single, _single, .single: REPO_ID_INVALID (exit 3)
+PASS N27 git config crumb.repoId /single refused (exit 3); control: CRUMB_REPO_ID=single still HELD
+PASS N28 setup: alice holds src/a.c in a repository enforced only by git config
+PASS N28 malformed .git/config: claim/update/whisper/close/check/sniff/list exit 1 GIT_DISCOVERY_FAILED, no .crumb.local, shared store byte-identical
+PASS N28 malformed .git/config with CRUMB_ENFORCE=1: the same refusal (a discovery error, not ENFORCE_NO_REPOSITORY)
+PASS N28 control: config restored, alice's shared-store lease is intact (HELD generation 1, no stray .crumb.local)
+PASS N28 unreadable .git/config (chmod 000): all seven commands exit 1 GIT_DISCOVERY_FAILED, no .crumb.local, shared store byte-identical
+PASS N28 malformed .git/config in a repository with no crumb configuration: exit 1, no .crumb.local, no store created (every mode)
+PASS N28 a .git file naming no repository: exit 1 GIT_DISCOVERY_FAILED, no .crumb.local
+PASS N28 inside .git (no work tree): exit 1 GIT_DISCOVERY_FAILED, no .crumb.local written into .git
+PASS N28 compatibility control: a genuine non-repository directory still takes the RFC-0001 .crumb.local fallback
+PASS N28 compatibility control: git's own discovery ends at GIT_CEILING_DIRECTORIES ("not a git repository"): fallback, despite a .git above
+PASS N28 a malformed included config whose file name contains git's non-repository words: exit 1 GIT_DISCOVERY_FAILED, no .crumb.local, store unchanged
+PASS N28 control: include restored, alice still HELD at generation 1
+PASS N28 an explicit GIT_DIR naming nothing (with the diagnostic words in its name): exit 1 GIT_DISCOVERY_FAILED, .crumb.local byte-identical
+PASS N28 control: a genuine non-repository under enforcement is still ENFORCE_NO_REPOSITORY, .crumb.local byte-identical
+PASS N29 unreadable dirs/ and agents/: store-init exit 1, no LAYOUT
+PASS N29 unreadable dirs/ and agents/: records byte-identical after restore, alice's lease still blocks bob (exit 2)
+PASS N29 records in an unreadable descendant directory: store-init exit 1, no LAYOUT
+PASS N29 records in an unreadable descendant directory: records byte-identical after restore, alice's lease still blocks bob (exit 2)
+PASS N29 records behind a descendant symlink: store-init exit 1, no LAYOUT
+PASS N29 records behind a descendant symlink: records byte-identical after restore, alice's lease still blocks bob (exit 2)
+PASS N29 dirs/ and agents/ are symbolic links: store-init exit 1, no LAYOUT
+PASS N29 dirs/ and agents/ are symbolic links: records byte-identical after restore, alice's lease still blocks bob (exit 2)
+PASS N29 a non-record file under continuations/: STORE_LAYOUT_V1_UNPROVEN exit 1, no LAYOUT, file kept
+PASS N29 control: a layout-1 root holding only empty real directories becomes layout 2 (empty trees removed)
+PASS N30 a symlinked .crumb.local outside any repository: claim refused (exit 4), the link and its target untouched
+PASS N30 crumb list does not read a symlinked .crumb.local either (exit 4)
+PASS N30 a FIFO .crumb.local is refused (exit 4), never opened for a blocking read
+PASS N30 control: a regular .crumb.local still takes the claim (exit 0)
+PASS N30 a layout-1 store never imports a symlinked .crumb.local (exit 4, no records written)
+PASS N31 CRUMB_COORD_ROOT=<abs>/n31-missing/../n31root: store-init names the canonical root, n31-missing/ never created
+PASS N31 control: git config crumb.coordinationRoot <abs>/n31/src/../../n31root is the same store as the canonical root (alice HELD)
+PASS N31 control: an enforced root named through a symbolic link still works (only a final link of a store file is refused)
+namespace/check/enforce: ALL PASS
+make: Leaving directory '/tmp/arch-m0c/tools/crumb'
+=== GATE: zero-legacy ===
+AIEN-OBS closure_sha256 "19aa7bd889fd5335a409c8fd5ca3fbe524643e2b88d3f3096f1e249d2277752a"
+AIEN-OBS tree_release_exit 1
+AIEN-OBS clean_release_exit 0
+AIEN-OBS clean_undeclared_exit 1
+AIEN-OBS expect_tree_exit 0
+AIEN-OBS expect_clean_exit 0
+AIEN-OBS read_error_exit 0
+AIEN-OBS directory_error_exit 0
+expect: missing line: ELF	build/elf/dyn-gcc	ELF64LE	aarch64	dyn	dynamic	/lib/ld-linux-aarch64.so.1	libc.so.6,libm.so.6	gcc	FOREIGN
+AIEN-OBS elfgen_exit 0
+AIEN-OBS elf_scan_exit 0
+AIEN-OBS proc_scan_exit 0
+AIEN-OBS expect_elf_exit 0
+AIEN-OBS expect_proc_exit 0
+AIEN-OBS cross_expect_refused 1
+=== GATE: script-tests ===
+AIEN-OBS omc_sha256 "734f0a39319fbfa930bcc62cb30dbf06d47d78e126372b74f5baf478e6126b61"
+LIMIT (named, expected to differ): candidate/amend-order: bash globs <stem>.amendment-*.toml in the locale's collation (en_US: 10, 1, 2); the .om walks the names in byte order (1, 10, 2); only the order of FAIL lines of several amendments differs
+    1d0
+    < FAIL: m.amendment-10.toml: candidate 'CAND-X' is not the manifest id 'CAND-0'
+    2a2
+    > FAIL: m.amendment-10.toml: candidate 'CAND-X' is not the manifest id 'CAND-0'
+RENAME (exact delta): candidate/gh-404
+RENAME (exact delta): candidate/gh-404-contract
+RENAME (exact delta): candidate/gh-good
+RENAME (exact delta): candidate/gh-live-cand0
+LIMIT (named, expected to differ): candidate/non-ascii-invalid: bash under a UTF-8 LANG refuses the regex on invalid UTF-8; the .om matches bytes
+    1,3c1,2
+    < FAIL: missing field: id
+    < FAIL: missing field: created
+    < rc=1
+    ---
+    > OK: m.toml (amendments: 0)
+    > rc=0
+LIMIT (named, expected to differ): candidate/non-ascii-space: bash under a UTF-8 LANG counts U+2003 (any iswspace character) as [[:space:]]; the .om knows the six ASCII spaces only
+    1,2c1,6
+    < OK: m.toml (amendments: 0)
+    < rc=0
+    ---
+    > FAIL: missing field: status
+    > FAIL: status must be 'draft, not frozen', 'frozen' or 'superseded'
+    > FAIL: executables.omega-runtime is UNBUILT but status is not draft
+    > FAIL: executables.aien-proof is UNBUILT but status is not draft
+    > FAIL: executables.aienos-boot-image is UNBUILT but status is not draft
+    > rc=1
+RENAME (exact delta): candidate/nonexistent-sha
+RENAME (exact delta): candidate/sha-check-unset-empty
+LIMIT (named, expected to differ): pins/lock-nul: bash prints 'warning: command substitution: ignored null byte in input' on stderr when a fetched file holds a NUL byte; the .om drops the byte silently
+    1d0
+    < <bin>: line 47: warning: command substitution: ignored null byte in input
+parity: 107 identical, 6 exact naming deltas, 4 named limits, 0 different
+extensions: 19 identical, 0 different
+AIEN-OBS candidate_parity_identical 107
+AIEN-OBS candidate_parity_naming_deltas 6
+AIEN-OBS candidate_parity_limits 4
+AIEN-OBS candidate_parity_different 0
+AIEN-OBS candidate_extensions_identical 19
+AIEN-OBS candidate_extensions_different 0
+== scripts/test_pr_gate.sh
+PASS 76 FAIL 0
+== scripts/test_rebase_crumb.sh
+PASS 62 FAIL 0
+== scripts/test_check_candidate.sh
+passed=51 failed=0
+== scripts/test_check_candidate_pins.sh
+check_candidate_pins tests: 34 passed, 0 failed
+AIEN-OBS script_tests_run 4
