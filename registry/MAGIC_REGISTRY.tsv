@@ -11,6 +11,9 @@ OMWH01	OMWH01-WORMHOLE-V1	variable	omega-halo	docs/WAIST_V1.md	ACTIVE	Personal O
 OMWQ01	OMWQ01-QUORUM-V1	256	omega-halo	docs/WAIST_V1.md	ACTIVE	3-witness Peer Witness Quorum receipt
 OMDH01	OMDH01-HASHBRIDGE-V1	192	omega-halo	docs/WAIST_V1.md	ACTIVE	Dual-hash SHA-256 to SHA3-256 lineage bridge
 OMZK01	OMZK01-BLIND-V1	variable	omega-halo	docs/WAIST_V1.md	ACTIVE	Decentralized F_p2 ZK-STARK blind Turing epoch credential with nullifier
+OMIR01	OMIR01-CACHE-V1	variable	omega-halo	docs/WAIST_V1.md	ACTIVE	Content-addressed portable OSC1IR capsule and local ISA cache binding
+OML301	OML301-TUN-V1	variable	omega-halo	docs/WAIST_V1.md	ACTIVE	Framed Layer-3 IPv4/UDP/QUIC TUN/utun encrypted carrier over Halo
+OMP2P1	OMP2P1-PUNCH-V1	192	omega-halo	docs/WAIST_V1.md	ACTIVE	Mutual-OMPR01 Direct P2P NAT hole-punch probe and K-of-N fallback
 OMPC01	OMPC01-GENESIS-V1	128	p2126/omega-principia	paper/omega_genesis_v1.tex	ACTIVE	OMEGA-GENESIS proof-gated compute certificate
 OMBG01	OMBG01-MESH-V1	variable	p2126/omega-principia	paper/omega_genesis_v1.tex	ACTIVE	OMEGA-GENESIS Organ 3 post-quantum 3-node LAN mesh
 OMIN01	OMIN01-INTENT-V1	256	p2126/omega-inspector	spec/OMIN01.md	ACTIVE	Signed execution intent and cycle/fd budget capsule
