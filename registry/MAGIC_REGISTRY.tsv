@@ -1,0 +1,34 @@
+magic	domain_tag	bytes	owning_repo	spec_path	status	purpose
+OMPR01	OMPR01-REALM-V1	192	omega-halo	docs/WAIST_V1.md	ACTIVE	Personal Realm certificate binding droid key to owner root
+OMHLV1	OMHLV1-LEASE-V1	192	omega-halo	docs/WAIST_V1.md	ACTIVE	Turing-rewarded Halo egress lease
+OMQT01	OMQT01-QUAR-V1	176	omega-halo	docs/WAIST_V1.md	ACTIVE	Monotonic Ed25519 quarantine atom
+OMEN01	OMEN01-ENROLL-V1	variable	omega-halo	docs/WAIST_V1.md	ACTIVE	Self-service Halo enrollment wire protocol
+OMSD01	OMSD01-SEEDDIR-V1	variable	omega-halo	docs/WAIST_V1.md	ACTIVE	Signed binary Halo seed directory
+OMBN01	OMBN01-SHARD-V1	variable	omega-halo	docs/WAIST_V1.md	ACTIVE	Nonce-bound useful science shard work bundle
+OMHC01	OMHC01-RCPT-V1	176	omega-halo	docs/WAIST_V1.md	RESERVED_RENAME	Signed Halo exit consumption receipt replacing colliding OMCR01 when Halo sibling is idle
+OMPC01	OMPC01-GENESIS-V1	128	p2126/omega-principia	paper/omega_genesis_v1.tex	ACTIVE	OMEGA-GENESIS proof-gated compute certificate
+OMBG01	OMBG01-MESH-V1	variable	p2126/omega-principia	paper/omega_genesis_v1.tex	ACTIVE	OMEGA-GENESIS Organ 3 post-quantum 3-node LAN mesh
+OMIN01	OMIN01-INTENT-V1	256	p2126/omega-inspector	spec/OMIN01.md	ACTIVE	Signed execution intent and cycle/fd budget capsule
+OMRC01	OMRC01-RECEIPT-V1	512	p2126/interplane-native	spec/OMRC01.md	ACTIVE	Signed proof-carrying landing receipt capsule
+OMFB01	OMFB01-LEASE-V1	256	p2126/synapse-claims	spec/OMFB01.md	ACTIVE	Signed capability and hardware resource lease
+OMSC01	OMSC01-CAPSULE-V1	672	p2126/omega-inspector	spec/OMSC01.md	ACTIVE	Scientific proof-carrying collider capsule
+OMCR01	OMCR01_SIG_V1	288	omega-immortal	spec/OMCR01.md	ACTIVE	Immortal Omega content-addressed proof certificate and crumb ledger
+OMUM01	OMUM01-MECH-V1	variable	omega-immortal	spec/OMUM01.md	ACTIVE	Universal Mechanism IR with distinguishing witness and CXNEUR01 binding
+OMPT01	OMPT01-PERIODIC-V1	variable	omega-immortal	docs/MASTER-PLAN.md	ACTIVE	Periodic Table of Intelligence mechanism taxonomy superseding retired OMMX01
+OMIA01	OMIA01-ATLAS-V1	variable	omega-immortal	docs/MASTER-PLAN.md	ACTIVE	7-dimension mechanism interference atlas
+OMGN01	OMGN01-PROMOTE-V1	256	omega-immortal	docs/MASTER-PLAN.md	ACTIVE	Immortal Omega mechanism promotion capsule
+OMEV01	OMEV01-KERNEL-V1	variable	omega-evidentia	README.md	ACTIVE	Pure-OM-2 deductive proof kernel certificate
+OMEC01	OMEC01-EMPIRICAL-V1	variable	omega-evidentia	README.md	ACTIVE	3-axis empirical evidence lattice certificate
+OM4D01	OM4D01-CAUSAL-V1	variable	omega-mind4d	README.md	ACTIVE	4D causal-cone and Z4 holonomy memory graph
+OMZA01	OMZA01-LATTICE-V1	variable	bazinga	README.md	ACTIVE	Confluent Proof Lattice state atom
+OMTN01	OMTN01-TUNNEL-V1	variable	omega-droid-net	README.md	ACTIVE	Mutual-Ed25519 encrypted Bazinga peer tunnel
+OMDI01	OMDI01-DROID-V1	variable	omega-mandate	docs/Trust-boundaries.md	PRIVATE_PILOT	Owner-signed droid identity certificate
+OMDC01	OMDC01-CHALRESP-V1	variable	omega-mandate	docs/Trust-boundaries.md	PRIVATE_PILOT	Droid challenge response bound to exact quote
+OMWT01	OMWT01-WITNESS-V1	184	omega-mandate	docs/Trust-boundaries.md	PRIVATE_PILOT	External monotonic rollback witness record
+OMMC01	OMMC01-CHAL-V1	144	omega-mandate	docs/Trust-boundaries.md	RESERVED_RENAME	Independent enforcing provider challenge replacing colliding OMPC01 when Mandate sibling is idle
+OMMB01	OMMB01-HOLD-V1	160	omega-mandate	docs/Trust-boundaries.md	RESERVED_RENAME	Atomic budget coordinator hold replacing colliding OMBG01 when Mandate sibling is idle
+OMRCPT01	OMRCPT01-PROV-V1	160	omega-mandate	docs/Trust-boundaries.md	PRIVATE_PILOT	Outcome-specific enforcing provider receipt
+OHCS01	OHCS01-CONST-V1	192	open-humanity	om/const_gate.om	RESERVED	Signed OpenHumanity constitutional compliance receipt
+OHCN01	OHCN01-CONSENT-V1	192	open-humanity	om/consent_ohcn.om	RESERVED	Signed OpenHumanity human outbound consent record
+OHTX01	OHTX01-EXPORT-V1	192	open-humanity	om/consent_ohcn.om	RESERVED	Signed OpenHumanity provenance export record
+OHRL01	OHRL01-RELAY-V1	variable	open-humanity	om/oh_relay.om	RESERVED	Agile OpenHumanity peer-help encrypted relay frame

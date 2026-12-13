@@ -1,0 +1,4 @@
+colliding_magic	canonical_owner	colliding_repo	target_magic	target_domain_tag	status	blocker
+OMCR01	omega-immortal (2b4b26e)	omega-halo (9859e1b)	OMHC01	OMHC01-RCPT-V1	DEFERRED_ACTIVE_SIBLING	Active sibling editing ~/workspace/omega-halo (19:09:27); rename queued once idle
+OMPC01	p2126/omega-principia (OMEGA-GENESIS)	omega-mandate (31f877a)	OMMC01	OMMC01-CHAL-V1	DEFERRED_ACTIVE_SIBLING	Active sibling editing ~/workspace/omega-mandate (Gate C-G); private-only rename queued once idle
+OMBG01	p2126/omega-principia (OMEGA-GENESIS)	omega-mandate (31f877a)	OMMB01	OMMB01-HOLD-V1	DEFERRED_ACTIVE_SIBLING	Active sibling editing ~/workspace/omega-mandate (Gate C-G); private-only rename queued once idle
