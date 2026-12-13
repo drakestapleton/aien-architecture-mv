@@ -52,3 +52,7 @@ OMREL01	OMREL01-MANIFEST-V1	variable	omega-mandate	src/gate_a/release_prov.om	PR
 OMWDR01	OMWDR01-WITHDRAW-V1	variable	omega-mandate	src/gate_a/release_prov.om	PRIVATE_PILOT	Ed25519-signed emergency release withdrawal certificate
 OMLOOM01	OMLOOM01_RELEASE_V1	variable	omega-loom	spec/OMLOOM01.md	ACTIVE	Immutable strand composition manifest and release gate contract
 OM4D02	OM4D02-HYPEREDGE-V1	variable	omega-loom	spec/epistemic-contract.md	ACTIVE	OM4D01-compatible epistemic shard with triple-and-higher hyperedges
+OMEV02	OMEV02-SLAB-V1	variable	omega-evidentia	specs/OMEV02_MERKLE_DAG_SPEC.md	ACTIVE	Content-addressed Merkle-DAG dependent-type-theory proof slab lifting OMEV01 expression ceiling
+OMHINC01	OMHINC01-CACHE-V1	variable	omega-conductor	docs/evidence/m3_cache_format.md	ACTIVE	Omega Conductor shared-foundation hidden-state increment cache header (8-byte magic)
+OMHDLT01	OMHDLT01-DELTA-V1	variable	omega-conductor	docs/evidence/m3_cache_format.md	ACTIVE	Omega Conductor sparse residual delta cache header (8-byte magic)
+OMMLGT01	OMMLGT01-LOGIT-V1	variable	omega-conductor	docs/evidence/m3_cache_format.md	ACTIVE	Omega Conductor merged specialist logit cache header (8-byte magic)
