@@ -30,8 +30,8 @@ OMTN01	OMTN01-TUNNEL-V1	variable	omega-droid-net	README.md	ACTIVE	Mutual-Ed25519
 OMDI01	OMDI01-V2	200	omega-mandate	src/identity.om	PRIVATE_PILOT	Owner-signed droid identity certificate binding weights_sha256
 OMDC01	OMDC01-CHALRESP-V1	variable	omega-mandate	docs/Trust-boundaries.md	PRIVATE_PILOT	Droid challenge response bound to exact quote
 OMWT01	OMWT01-WITNESS-V1	184	omega-mandate	docs/Trust-boundaries.md	PRIVATE_PILOT	External monotonic rollback witness record
-OMMC01	OMMC01-CHAL-V1	144	omega-mandate	docs/Trust-boundaries.md	RESERVED_RENAME	Independent enforcing provider challenge replacing colliding OMPC01 when Mandate sibling is idle
-OMMB01	OMMB01-HOLD-V1	160	omega-mandate	docs/Trust-boundaries.md	RESERVED_RENAME	Atomic budget coordinator hold replacing colliding OMBG01 when Mandate sibling is idle
+OMMC01	OMMC01-CHAL-V1	144	omega-mandate	docs/Trust-boundaries.md	PRIVATE_PILOT	Independent enforcing provider challenge (renamed from colliding OMPC01 in omega-mandate c2138bd)
+OMMB01	OMMB01-HOLD-V1	160	omega-mandate	docs/Trust-boundaries.md	PRIVATE_PILOT	Atomic budget coordinator hold (renamed from colliding OMBG01 in omega-mandate c2138bd)
 OMRCPT01	OMRCPT01-PROV-V1	160	omega-mandate	docs/Trust-boundaries.md	PRIVATE_PILOT	Outcome-specific enforcing provider receipt
 OHCS01	OHCS01-CONST-V1	192	open-humanity	om/const_gate.om	ACTIVE	Signed OpenHumanity constitutional compliance receipt
 OHCN01	OHCN01-CONSENT-V1	192	open-humanity	om/firewall_core.om	ACTIVE	Signed OpenHumanity human outbound consent record
