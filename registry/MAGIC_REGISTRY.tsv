@@ -16,6 +16,8 @@ OML301	OML301-TUN-V1	variable	omega-halo	docs/WAIST_V1.md	ACTIVE	Framed Layer-3 
 OMP2P1	OMP2P1-PUNCH-V1	192	omega-halo	docs/WAIST_V1.md	ACTIVE	Mutual-OMPR01 Direct P2P NAT hole-punch probe and K-of-N fallback
 OMSW01	OMSW01-GRID-V1	variable	omega-halo	docs/WAIST_V1.md	ACTIVE	Verifiable Turing-settled portable IR compute and oh-infer dispatch envelope
 OMIF01	OMIF01-INFER-V1	256	omega-halo	docs/WAIST_V1.md	ACTIVE	Deterministic inference logit/token checkpoint receipt for spot-audit slashing
+OMUP01	OMUP01-UPGRADE-V1	384	omega-halo	docs/WAIST_V1.md	ACTIVE	Proof-carrying timelocked dual-gate binary/IR self-upgrade capsule with counter-proof veto and local OMPR01 pin sovereignty
+OMDT01	OMDT01-DTN-V1	variable	omega-halo	docs/WAIST_V1.md	ACTIVE	Encrypted store-and-forward delay-tolerant opportunistic lattice bundle
 OMPC01	OMPC01-GENESIS-V1	128	p2126/omega-principia	paper/omega_genesis_v1.tex	ACTIVE	OMEGA-GENESIS proof-gated compute certificate
 OMBG01	OMBG01-MESH-V1	variable	p2126/omega-principia	paper/omega_genesis_v1.tex	ACTIVE	OMEGA-GENESIS Organ 3 post-quantum 3-node LAN mesh
 OMIN01	OMIN01-INTENT-V1	256	p2126/omega-inspector	spec/OMIN01.md	ACTIVE	Signed execution intent and cycle/fd budget capsule
