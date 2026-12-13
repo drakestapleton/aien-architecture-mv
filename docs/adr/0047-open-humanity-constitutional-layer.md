@@ -45,3 +45,15 @@ Track A (Phase 0 bug closure) gates Phase 1 (`open-humanity` Pure `OM-2` constit
 - `open-humanity` becomes the constitutional root over the Sovereign Intelligence global fabric without absorbing `bazinga`, `omega-halo`, `omega-droid-net`, or `p2126`.
 - All downstream Phase 1 integration uses the hardened wire formats (`OMPR01` 192 B, `OMHLV1`, Ed25519-signed `OMQT01`, `OSC1IR v2` fail-closed lifting, `672`-byte `OMSC01`, pinned `OMFB01` with 8,192-frame rotation, and pinned/stored `OMRC01 + OMIN01` in `ipl-v2`).
 - Verified Track A formal proofs (`omega-halo` 22/22 decls, `bazinga` 39/39 decls, `omega-inspector` `OmegaInspectorComposition.lean` and `StrideEvolveVerified.lean`): `sorry_count: 0`, `native_decide_count: 0`, `#print axioms: [propext, Classical.choice, Quot.sound]`, `broken_model_controls: verified` (`neg_control_wrong_header_len_rejected` plus Track A structural negative controls).
+
+---
+
+## Addendum 2026-12-12b: Two-Tier Admission Clarification (`omega-halo` M2 Reconciliation)
+
+**Status:** Accepted clarification by operator Drake Stapleton (2026-12-12). Reconciles `omega-halo` Milestone 2 (`b2999fb`) and hardening (`9859e1b`) with Section 2 above without relaxing zero-free-ride protection:
+
+1. **Zero Free Rides Everywhere:** Unverified and `OMQT01`-quarantined peers remain strictly `quota = 0` across all VPN exits, Express lanes, and compute queues. Read-only `OMBN01` pull and proof submission stay permissionless.
+2. **Tier 1 (Bounded Base VPN Onboarding):** Completing verified ~10-second nonce-bound `OMBN01` useful scientific/mirroring work (server-verified LABS / Covering Array) unlocks bounded `5 GiB/day` (`5120 MiB/day`) Base VPN egress (`lane = 1`), strictly capped by the per-VM `100 GiB/month` GCP base breaker, `max_base = 100` active base leases, and volatile RAM-only `/24` anti-Sybil rate limits (`max_prefix = 2`).
+3. **Tier 2 (Express Lane, Contributor Reserve & All Compute):** Scarce Express Lane (`lane = 2`), the isolated Contributor Reserve, and all GPU / `oh-infer` / `OMSW01` compute quotas remain strictly **`quota = 0`** until a peer clears a server-verified `OMRC01`-proven positive Turing breakthrough (`T > 0`, `>= 1,000,000 ub`) or operates a verified Sovereign Seed. Client self-declared `omrc_flag` / `delta_ub` escalation is refused fail-closed.
+4. **Evidence Separation & Non-Escalation Boundary:** Signed `192 B` `OMHLV1` leases prove admission tier and ceiling only (never routed consumption); exit consumption is metered independently via atomic single-flock bidirectional accounting and Ed25519-signed `176 B` `OMCR01` exit receipts (`OMCR01-RCPT-V1`). A valid Halo lease grants zero vault, account, signing, or payment authority (`omega-mandate` remains strictly private and separate).
+5. **Canonical Intelligence & Proof Alignment:** `omega-halo` (`OM_WAIST_V1.1`) retires placeholder `OMMX01` and binds directly to `omega-immortal` (`2b4b26e`: `OMUM01`+`CXNEUR01`, `OMPT01`, `OMIA01`, `OMCR01`+`om-kernel`, `OMGN01`), read-only `astra-cortex` MCP, and `omega-evidentia` (`f85e148`: `OMEV01` + `LEAN_SEVERANCE`).
