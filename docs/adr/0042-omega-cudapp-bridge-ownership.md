@@ -1,6 +1,6 @@
 # ADR 0042: Omega owns computation. CUDApp owns GPU execution. Omega Bridge owns compatibility.
 
-**Status:** Accepted (Drake, 2026-10-30; merged as #342). Proposed 2026-10-26.
+**Status:** SUPERSEDED (CUDA++ / `CUDApp` retired; GPU execution consolidated into Pure Seeded OM-2 in `omega-mv` and `omega-gpu-vfio` per `omega-harness/rules/CORE_BELIEFS.md` and `aien-repositories/SKILL.md`). Originally Accepted (Drake, 2026-10-30; merged as #342; proposed 2026-10-26). Historical text preserved intact below.
 Records the boundary rule in an outside assessment of aien-dev/omega-bridge that Drake Stapleton
 forwarded on 2026-10-27, endorsing it by forwarding. Recorded by BridgeBoundary.
 **Related:** ADR 0024 (Omega is the destination language), ADR 0018 (substrate-neutral realization),
