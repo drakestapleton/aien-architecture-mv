@@ -1,4 +1,4 @@
-note SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
+note SPDX-License-Identifier: MIT
 note tools/magic_registry_check.om: Pure Seeded OM-2 uniqueness and schema gate for registry/MAGIC_REGISTRY.tsv
 note Usage: magic_registry_check <path-to-MAGIC_REGISTRY.tsv>
 note Exit codes: 0 PASS, 64 usage, 65 read error, 66 bad header, 67 bad columns/empty field, 68 duplicate magic, 69 duplicate domain_tag, 70 missing trailing newline or empty registry

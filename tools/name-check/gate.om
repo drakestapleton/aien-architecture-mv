@@ -1,4 +1,4 @@
-note SPDX-License-Identifier: Apache-2.0
+note SPDX-License-Identifier: MIT
 note gate: the ARCH-NAME-CHECK gate runner (ADR 0038), seeded native Omega.
 note usage: gate OMC DIFF        (run from tools/name-check; writes under build/)
 note Builds ../zero-legacy/sha256.om with OMC, hashes OMC with it and compares the hash with

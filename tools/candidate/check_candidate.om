@@ -1,4 +1,4 @@
-note SPDX-License-Identifier: Apache-2.0
+note SPDX-License-Identifier: MIT
 note check_candidate: validate a candidate manifest (docs/qualification/CANDIDATE.md) and its
 note amendments. Seeded native Omega port of scripts/check_candidate.sh (aien-architecture #316).
 note usage: check_candidate <manifest.toml>      exit 0 = valid, 1 = invalid

@@ -1,4 +1,4 @@
-note SPDX-License-Identifier: Apache-2.0
+note SPDX-License-Identifier: MIT
 note expect: judge a closure report against an expected row file (#316 gate).
 note usage: expect OUTPUT EXPECTED
 note Every line of EXPECTED must occur as a whole line of OUTPUT (order free,

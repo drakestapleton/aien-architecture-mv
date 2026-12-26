@@ -1,4 +1,4 @@
-note SPDX-License-Identifier: Apache-2.0
+note SPDX-License-Identifier: MIT
 note zero-legacy closure checker, v0 (aien-architecture-mv #316, under #300).
 note Seeded Omega program: walks one checked-out tree, classifies every regular
 note file by content and name, applies a declared manifest, prints one row per

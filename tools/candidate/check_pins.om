@@ -1,4 +1,4 @@
-note SPDX-License-Identifier: Apache-2.0
+note SPDX-License-Identifier: MIT
 note check_pins: do the pins of a candidate manifest equal what the pinned code consumes?
 note Seeded native Omega port of scripts/check_candidate_pins.sh (aien-architecture #316).
 note usage: check_pins <manifest.toml>      exit 0 = every pin agrees, 1 = any mismatch or read failure

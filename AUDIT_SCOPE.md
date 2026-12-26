@@ -6,7 +6,7 @@ that revision; items marked NOT_RUN were not executed while writing this documen
 
 ## What this repository is
 
-The AIEN architecture authority (AGPL-3.0-or-later): `PLAN_AUTHORITY.md`,
+The AIEN architecture authority (MIT for first-party software and accompanying documentation): `PLAN_AUTHORITY.md`,
 `CURRENT_EXECUTION_PLAN.md`, `doctrine/` (architecture and milestone registry), `docs/` (ADRs,
 plans, research, archive), `qualification/` (release candidate manifests and gate results),
 `formal/invariants/` and `bootstrap/formal-oracles/lean/` (Lean models). Code that runs:

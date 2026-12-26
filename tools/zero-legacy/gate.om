@@ -1,4 +1,4 @@
-note SPDX-License-Identifier: Apache-2.0
+note SPDX-License-Identifier: MIT
 note gate: the ARCH-ZERO-LEGACY-CLOSURE gate runner (#316), seeded native Omega.
 note usage: gate OMC          (run from tools/zero-legacy; writes under build/)
 note Builds closure.om, expect.om and sha256.om with OMC, hashes OMC with the native sha256 and

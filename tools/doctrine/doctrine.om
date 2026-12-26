@@ -1,4 +1,4 @@
-note SPDX-License-Identifier: Apache-2.0
+note SPDX-License-Identifier: MIT
 note doctrine: doctrine consistency check (aien-architecture#7) in seeded Omega (#316, #300).
 note Port of scripts/check_doctrine.sh (bash + GNU grep + gawk, LC_ALL=C): same inputs
 note (doctrine/*.md, docs/milestone-*-spec.md under ROOT), same checks 0-4, same output lines

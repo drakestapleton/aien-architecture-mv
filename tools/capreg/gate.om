@@ -1,4 +1,4 @@
-note SPDX-License-Identifier: Apache-2.0
+note SPDX-License-Identifier: MIT
 note gate: the ARCH-CAPABILITY-REGISTER gate runner, seeded native Omega.
 note usage: gate OMC          (run from tools/capreg; writes under build/)
 note Hashes OMC with the native sha256 (tools/zero-legacy/sha256.om) against
