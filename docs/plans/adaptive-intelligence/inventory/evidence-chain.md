@@ -1,6 +1,6 @@
 # Evidence chain inventory (Milestone 0, read-only scout)
 
-Pins: aien-protocols 407487b7e163, interplane 667fbe811f78, spark-inquisitor 230d257199b7 (ARCHIVED), benchmarks 8d4dfde8f944.
+Pins: aien-protocols 407487b7e163, protocol 667fbe811f78, spark-inquisitor 230d257199b7 (ARCHIVED), benchmarks 8d4dfde8f944.
 Paths are relative to ~/workspace/adaptive/. Nothing was built or run; all claims are from reading source.
 
 ## Classification table
@@ -8,13 +8,13 @@ Paths are relative to ~/workspace/adaptive/. Nothing was built or run; all claim
 | Capability | Class | Key evidence |
 |---|---|---|
 | Evaluation plan/receipt types + P-256 signing (aien-evaluation-protocol) | Implemented but disconnected | aien-protocols/crates/aien-evaluation-protocol/src/lib.rs:510-602; only consumers are the archived inquisitor and spark-rsi per CONSUMERS.md:11-12 |
-| TRN1 execution transcript (spec + C verifier + corpus) | Implemented but disconnected (spec: "Not yet produced by any runtime") | aien-protocols/specs/execution-transcript/TRN1_TRANSCRIPT_SPEC.md:3; no TRN1 mention in interplane or benchmarks (grep) |
+| TRN1 execution transcript (spec + C verifier + corpus) | Implemented but disconnected (spec: "Not yet produced by any runtime") | aien-protocols/specs/execution-transcript/TRN1_TRANSCRIPT_SPEC.md:3; no TRN1 mention in protocol or benchmarks (grep) |
 | Signature over transcript / final chain digest | Missing | TRN1_TRANSCRIPT_SPEC.md:473-475 |
-| Judge receipt `rsi-eval/2` verification (signature, subject, policy, holdout, threshold) | Implemented and integrated (inside interplane) | interplane/provenance/src/evaluation.rs:96,177,288-482; tests/evaluation.rs |
-| Byte-compat with spark-rsi judge receipt | Implemented and integrated (one fixture) | interplane/provenance/tests/evaluation.rs:533,586 |
+| Judge receipt `rsi-eval/2` verification (signature, subject, policy, holdout, threshold) | Implemented and integrated (inside protocol) | protocol/provenance/src/evaluation.rs:96,177,288-482; tests/evaluation.rs |
+| Byte-compat with spark-rsi judge receipt | Implemented and integrated (one fixture) | protocol/provenance/tests/evaluation.rs:533,586 |
 | One unified receipt format across repos | Missing: separate formats (EvaluationReceipt, rsi-eval/2, prime-race receipt v1; EvidenceReceiptV1 in sovereign-core) | sec. 1, 2, 4 |
-| AIEN adapter evidence export (ledger slice, model turn, test run) | Implemented and integrated, but UNSIGNED | interplane/adapters/aien/src/provenance_export.rs:17; provenance/BINDING.md:195 |
-| INTERPLANE conformance corpus + negative controls V1-V8 | Implemented and integrated | interplane/conformance/negative-controls.json:4-13 |
+| AIEN adapter evidence export (ledger slice, model turn, test run) | Implemented and integrated, but UNSIGNED | protocol/adapters/aien/src/provenance_export.rs:17; provenance/BINDING.md:195 |
+| Runtime protocol conformance corpus + negative controls V1-V8 | Implemented and integrated | protocol/conformance/negative-controls.json:4-13 |
 | spark-inquisitor protocol evaluators | Superseded (repo archived; protocol slice not carried to canonical copy) | spark-inquisitor/README.md:1-3; sec. 3 |
 | benchmarks main harness (`src/harness`) | Experimental; cannot build standalone | benchmarks/Cargo.toml:18-22 |
 | benchmarks prime-drag-race runner (content-addressed, no-overwrite receipts) | Implemented, standalone, own unsigned format | benchmarks/prime-drag-race/src/receipt.rs:20-40, src/lib.rs:15 |
@@ -42,16 +42,16 @@ Workspace members: aien-protocols/Cargo.toml:4-12. The `.crumb` at repo root has
 
 **Other specs**: specs/evaluation/SPEC.md (not read in depth, content UNVERIFIED). specs/evidence-receipt/SUBSET.md:3 says it is a PARTIAL extraction and "the full extraction is owed". specs/verified-crumb/SPEC.md plus golden/r01..r08 refusal vectors.
 
-## 2. interplane
+## 2. protocol
 
 **provenance/src/evaluation.rs** (482 lines). Header :1-8: no change may be promoted unless its exact identity matches a valid, independently signed evaluation; judge key comes from the operator, never from the bundle; it reads and compares, authorizes nothing.
 - `receipt_digest_v2` :96-175 covers cycle_id, candidate_id, parent_id, evaluated_at, evaluator_version, evaluator_binary_sha256, subject_path, subject_sha256, holdout_set_sha256, policy_sha256, holdout counts, admitted and hard-invariant/statistical flags, per-layer results, metrics_summary.
 - `verify_signature` :177-197: P-256, optional `tpm2-p256:` prefix, message is the 32 raw digest bytes.
 - `check` (:288-482) refusal codes: evaluation_v1_insufficient, unsupported_evaluation, evaluation_malformed, evaluation_signature_bad, evaluation_untrusted, evaluation_subject_mismatch, evaluation_parent_mismatch, evaluation_policy_mismatch (several), evaluation_holdout_mismatch, evaluation_below_threshold.
-- This is the spark-rsi judge format (tests/evaluation.rs:533 "written and signed by spark-rsi's own judge binary"), NOT aien-evaluation-protocol. grep for aien_evaluation / EvaluationReceipt / aien_protocol across interplane returned nothing.
+- This is the spark-rsi judge format (tests/evaluation.rs:533 "written and signed by spark-rsi's own judge binary"), NOT aien-evaluation-protocol. grep for aien_evaluation / EvaluationReceipt / aien_protocol across protocol returned nothing.
 - Entry points: `verify`/`verify_with` provenance/src/lib.rs:139-143; calls `evaluation::check` at :439. Trust statements: BINDING.md:137, :352; :195 "unsigned exports; the verifier cannot tell a harness export from a hand-written file".
 
-**adapters/aien/** (no `.crumb` file in this directory). Evidence crosses as an exported bundle, not as a shared type crate. `export_bundle` provenance_export.rs:199 writes the daemon's raw ComposeRecall views (claim, settlement, grant, intent, ack), daemon-run.json from /proc, the load log, the INTERPLANE trace, model files, and COMPANION.json (path, size, SHA-256) (:1-8). A scripted turn can never be `PASS complete` (:12-15). "No record is signed" (:17). Judge path: src/rsi_m5.rs (`propose_and_judge` :60, `judge_model_proposal` :73), scripts/m5-*.sh, evidence/ dirs dated 2026-10-08/09.
+**adapters/aien/** (no `.crumb` file in this directory). Evidence crosses as an exported bundle, not as a shared type crate. `export_bundle` provenance_export.rs:199 writes the daemon's raw ComposeRecall views (claim, settlement, grant, intent, ack), daemon-run.json from /proc, the load log, the runtime protocol trace, model files, and COMPANION.json (path, size, SHA-256) (:1-8). A scripted turn can never be `PASS complete` (:12-15). "No record is signed" (:17). Judge path: src/rsi_m5.rs (`propose_and_judge` :60, `judge_model_proposal` :73), scripts/m5-*.sh, evidence/ dirs dated 2026-10-08/09.
 - Approval binding uses HMAC-SHA256 with a shared desk key, not a public-key signature: compose_ledger.rs `ApprovalBinding` :94, `DeskKey` :132, `mac` :190.
 - Tests (adapters/aien/tests/): approval.rs, bridge.rs, compose_ledger.rs (2042 lines), compose_ledger_attacks.rs (558), demo_workflow.rs, exposure.rs, pipeline.rs, t4_corpus.rs.
 
@@ -63,7 +63,7 @@ Workspace members: aien-protocols/Cargo.toml:4-12. The `.crumb` at repo root has
 - src/protocol_evaluator.rs (199 lines): `InquisitorDiffEvaluator` :9 and `InquisitorConstitutionalEvaluator` :118, both implementing `Evaluator` (:32, :143). src/probe_audit.rs (288 lines) uses aien-probe.
 - Cargo.toml:14-16: unpinned path deps on ../aien-protocols/crates/{aien-protocol-types, aien-evaluation-protocol, aien-probe}.
 - Tests: tests/protocol_integration.rs: clean pass :44, telemetry/unslop rejection :69, constitutional :109, canary rollback integration :132-182 (asserts Verdict::Fail and `receipt.verify(&verifying_key)` :178-181). Other test files (constitutional_rules.rs, diff_auditor_edge_cases.rs, issue_triage_evaluator.rs, cli_exit_code_contracts.rs, probe_audit_tests.rs) check diff-content rules (dashes, buzzwords, secrets, .env), not evidence tampering.
-- Live dependents: grep of Cargo.toml/lock/yml for "inquisitor" in aien-protocols, interplane, benchmarks found none. Only mention is aien-protocols/CONSUMERS.md:11 (stale doc row).
+- Live dependents: grep of Cargo.toml/lock/yml for "inquisitor" in aien-protocols, protocol, benchmarks found none. Only mention is aien-protocols/CONSUMERS.md:11 (stale doc row).
 - Canonical copy (aien-sovereign-core/crates/spark-inquisitor, outside the four repos, checked locally): src/ has no protocol_evaluator.rs and Cargo.toml has no aien-protocols dependency (uses spark-crumbs and crum-spec git deps). The evaluator-protocol adapter exists only in the archived repo.
 - Class: Superseded.
 
@@ -81,20 +81,20 @@ Workspace members: aien-protocols/Cargo.toml:4-12. The `.crumb` at repo root has
 ## 5. Dependency pinning graph
 
 - aien-protocols: only intra-workspace path deps (crates/*/Cargo.toml); no other aien-dev repo. CONSUMERS.md:3-4 says consumers pin "v0.1.0" by path (no rev).
-- interplane: adapters/aien/Cargo.toml:26-27 git dep aien-capability + aien-mcp at aien-sovereign-core rev 9b5e6e82359f4ad6b6f03042e83ef6411c5f15ce; :32 optional path dep `aegis` -> ../../../interplane-audit/aegis-runtime. adapters/aien/PINS: aegis-runtime f4e870953a46, aien-protocols 3a4cdbe8d360 (not current 407487b7e163), sovereign-core 9b5e6e82. provenance/Cargo.toml: path deps inside interplane only. No direct dependency on aien-evaluation-protocol (transitive via aegis-runtime UNVERIFIED).
+- protocol: adapters/aien/Cargo.toml:26-27 git dep aien-capability + aien-mcp at aien-sovereign-core rev 9b5e6e82359f4ad6b6f03042e83ef6411c5f15ce; :32 optional path dep `aegis` -> ../../../protocol-audit/aegis-runtime. adapters/aien/PINS: aegis-runtime f4e870953a46, aien-protocols 3a4cdbe8d360 (not current 407487b7e163), sovereign-core 9b5e6e82. provenance/Cargo.toml: path deps inside protocol only. No direct dependency on aien-evaluation-protocol (transitive via aegis-runtime UNVERIFIED).
 - spark-inquisitor: unpinned path deps on ../aien-protocols/crates/{protocol-types, evaluation-protocol, probe}.
 - benchmarks: unpinned path deps on ../canonical-branch-native-runtime/crates/* (repo not in workspace).
-- Workspace heads are in adaptive/PINS.txt; how far interplane's 3a4cdbe pin lags aien-protocols main is UNVERIFIED.
+- Workspace heads are in adaptive/PINS.txt; how far protocol's 3a4cdbe pin lags aien-protocols main is UNVERIFIED.
 
 ## 6. Existing negative tests (bad artifact in, rejection expected)
 
 Modified receipt / signature:
-- interplane/provenance/tests/evaluation.rs: substituted_scores_break_the_signature :232; wrong_keys_are_refused :276; version_1_receipts_are_insufficient :212; malformed_and_unsupported_receipts_are_refused :410; spark_rsi_receipt_with_any_field_changed_fails :586; a_genuine_receipt_for_other_bytes_is_a_substituted_change :301; a_receipt_judged_from_another_commit_is_refused :438.
+- protocol/provenance/tests/evaluation.rs: substituted_scores_break_the_signature :232; wrong_keys_are_refused :276; version_1_receipts_are_insufficient :212; malformed_and_unsupported_receipts_are_refused :410; spark_rsi_receipt_with_any_field_changed_fails :586; a_genuine_receipt_for_other_bytes_is_a_substituted_change :301; a_receipt_judged_from_another_commit_is_refused :438.
 - aien-protocols evaluator_protocol_tests.rs: plan digest tamper :84; frozen-invariant tamper :94; key-identity mismatch inside :109.
 Altered policy file:
-- interplane evaluation.rs: altered_policies_are_refused :327; holdout_set_other_than_pinned :361; the_operator_can_pin_the_policy :448; protected-path subject :465. aien-protocols policy_digest frozen-invariant :94.
+- protocol evaluation.rs: altered_policies_are_refused :327; holdout_set_other_than_pinned :361; the_operator_can_pin_the_policy :448; protected-path subject :465. aien-protocols policy_digest frozen-invariant :94.
 Missing record:
-- interplane real_chain.rs a_missing_generation_record_is_an_absent_claim_not_a_pass :223; model_turn_link.rs a_missing_model_turn :178; effect_binding.rs ledger_record_removed_from_the_manifest :285; fix_the_test.rs dropped_test_run_section/record :170,:179; aien-protocols missing required evaluator :184.
+- protocol real_chain.rs a_missing_generation_record_is_an_absent_claim_not_a_pass :223; model_turn_link.rs a_missing_model_turn :178; effect_binding.rs ledger_record_removed_from_the_manifest :285; fix_the_test.rs dropped_test_run_section/record :170,:179; aien-protocols missing required evaluator :184.
 Reordered events:
 - effect_binding.rs records_out_of_ledger_order :274; model_turn_link.rs times_out_of_order_or_after_the_request :141; real_chain.rs a_generation_record_must_precede_the_effect :260. TRN1 corpus covers GAP/CHAIN/DIGEST/TRUNCATED refusals (vectors/expected.txt:3-5); mutate-verifier.sh proves each verifier check is exercised.
 Altered records of each type: real_chain.rs :364, :382, :399; effect_binding.rs altered_claim/committed/grant/intent/ack :192-244; altered_record_without_restamp :263.
@@ -105,6 +105,6 @@ Other: adapters/aien/tests/compose_ledger_attacks.rs (individual tests not enume
 
 1. No receipt binds candidate digest + world + generation + execution id + transcript digest together. aien-evaluation-protocol binds subject_digest and evaluation_id only; TRN1 binds run_id and capability generations but is unsigned and has no candidate digest; rsi-eval/2 binds candidate_id and subject_sha256 but no transcript.
 2. No adapter exists between aien-evaluation-protocol and rsi-eval/2, or between benchmark receipts and either.
-3. interplane adapter exports are unsigned and forgeable by a same-user process (BINDING.md:195; provenance_export.rs:17).
+3. protocol adapter exports are unsigned and forgeable by a same-user process (BINDING.md:195; provenance_export.rs:17).
 4. aien-evaluation-protocol verify ignores the stored tier and fingerprint fields (lib.rs:591-601).
 5. benchmarks main harness cannot build standalone; no history store.

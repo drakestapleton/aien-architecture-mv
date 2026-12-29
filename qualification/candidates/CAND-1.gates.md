@@ -24,7 +24,7 @@ built, hashed, deleted and built again. Evidence: `CAND1-BUILD-2eec75b/summary.t
 | Area | Gate | Status | Evidence / notes |
 |---|---|---|---|
 | R16 | G1/G2 loop inventory, every repo at its CAND-1 commit | PASS | 513 sites, 0 unclassified, 0 stale, no WARN; `CAND1-R16INV-cb06d08` (before the SC-126..129 rows: 4 unclassified, FAIL, kept) |
-| CI | GitHub checks on the CAND-1 commits | PASS | omega cb06d08 39 success, 2 skipped (map-only 80ca5d4: 30 success, 11 skipped), aienos 14/14 (2 skipped), interplane 8/8, sovereign-core 1/1 (Workspace Verification & Invariant Audit). Rechecked 2026-10-05 with all result pages; the CAND1-AUDIT-20261005 finding F6 ("28 success") read only the first page of 30 and is wrong |
+| CI | GitHub checks on the CAND-1 commits | PASS | omega cb06d08 39 success, 2 skipped (map-only 80ca5d4: 30 success, 11 skipped), aienos 14/14 (2 skipped), protocol 8/8, sovereign-core 1/1 (Workspace Verification & Invariant Audit). Rechecked 2026-10-05 with all result pages; the CAND1-AUDIT-20261005 finding F6 ("28 success") read only the first page of 30 and is wrong |
 | Aienux | ck_gates (QEMU) | 18 PASS, 0 FAIL, 2 MISSING_IMPLEMENTATION | `CAND1-CKGATES-bbad5e4`; KEYBOARD (no xHCI/USB HID driver in the C kernel), M0_ROLLBACK (C loader A/B parked) |
 | Aienux | TRUST-1 M5 qualification | NOT_QUALIFIED: 20 PASS, 11 BLOCKED, 5 MISSING_IMPLEMENTATION, 1 FAIL (fix needs an operator action) | `CAND1-TRUST-bbad5e4`; the FAIL is `t1_gate7_preflight`: Secure Boot is off on this machine (operator setting since 2026-10-01), so the preflight correctly refuses |
 | Native model | strict real-model gate (TinyLlama, GB10, production build, 0 fallback) | PASS | `CAND1-NATIVE-2eec75b/receipt-strict-gate.json` |
@@ -45,7 +45,7 @@ built, hashed, deleted and built again. Evidence: `CAND1-BUILD-2eec75b/summary.t
 | Living runtime | CHIPWAIT campaign, 3 runs | PASS | `CAND1-LIVING-cb06d08/CHIPWAIT`, mechanical verdict PASS, failed [] |
 | Living runtime | M18 full qualification | PASS | 18/18 gates, `CAND1-LIVING-cb06d08/M18` |
 | Continuity | identity and memory restored after interruption (QEMU): M4_CONTINUITY, M4_RECOVERY, M4_ALLEN cold restore, M4_STORE_CRASH | PASS (QEMU only) | `CAND1-CKGATES-bbad5e4`; physical restore on Machine 1 is BLOCKED_HARDWARE (attended boots) |
-| INTERPLANE | trust gates with exit codes, injection coverage by name, empty and partial runs refused | PASS (offline gates) | interplane #48, #49 at 5330a1c; gate M on main is the interplane owner's run after its campaign |
+| Runtime protocol | trust gates with exit codes, injection coverage by name, empty and partial runs refused | PASS (offline gates) | protocol #48, #49 at 5330a1c; gate M on main is the protocol owner's run after its campaign |
 
 ## 2a. Quiet windows of 2026-10-05 (how the chip timing results bind to CAND-1)
 

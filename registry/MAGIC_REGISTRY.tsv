@@ -21,7 +21,7 @@ OMDT01	OMDT01-DTN-V1	variable	omega-halo	docs/WAIST_V1.md	ACTIVE	Encrypted store
 OMPC01	OMPC01-GENESIS-V1	128	p2126/omega-principia	paper/omega_genesis_v1.tex	ACTIVE	OMEGA-GENESIS proof-gated compute certificate
 OMBG01	OMBG01-MESH-V1	variable	p2126/omega-principia	paper/omega_genesis_v1.tex	ACTIVE	OMEGA-GENESIS Organ 3 post-quantum 3-node LAN mesh
 OMIN01	OMIN01-INTENT-V1	256	p2126/omega-inspector	spec/OMIN01.md	ACTIVE	Signed execution intent and cycle/fd budget capsule
-OMRC01	OMRC01-RECEIPT-V1	512	p2126/interplane-native	spec/OMRC01.md	ACTIVE	Signed proof-carrying landing receipt capsule
+OMRC01	OMRC01-RECEIPT-V1	512	p2126/forge-native	spec/OMRC01.md	ACTIVE	Signed proof-carrying landing receipt capsule
 OMFB01	OMFB01-LEASE-V1	256	p2126/synapse-claims	spec/OMFB01.md	ACTIVE	Signed capability and hardware resource lease
 OMSC01	OMSC01-CAPSULE-V1	672	p2126/omega-inspector	spec/OMSC01.md	ACTIVE	Scientific proof-carrying collider capsule
 OMCR01	OMCR01_SIG_V1	288	omega-immortal	spec/OMCR01.md	ACTIVE	Immortal Omega content-addressed proof certificate and crumb ledger

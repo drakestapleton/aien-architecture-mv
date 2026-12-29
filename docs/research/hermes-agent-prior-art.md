@@ -248,7 +248,7 @@ tools/code_kernel.py, tools/budget_config.py, agent/tool_executor.py].
 
 **What I have today.** Capability-bounded, receipt-producing effects are
 Omega doctrine (SMART is not TRUSTED), ARGUS is the defensive plane, and
-INTERPLANE holds an action for a person when untrusted content is in view.
+The runtime protocol holds an action for a person when untrusted content is in view.
 What I lack is the ordering rule as code (floors first, then modes, with the
 operator's deny list outranking everything) and a file rollback that keeps
 the agent's writes apart from the operator's.

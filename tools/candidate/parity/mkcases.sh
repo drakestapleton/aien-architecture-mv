@@ -46,7 +46,7 @@ mk gh-404-contract gh; cp "$C/nonexistent-spark-crumbs/m.toml" "$C/gh-404-contra
 mk live-cand0; cp "$live" "$C/live-cand0/m.toml"
 mk gh-live-cand0 gh; cp "$live" "$C/gh-live-cand0/m.toml"
 mk short-physics; sed 's/^physics = .*/physics = "abc123"/' "$live" > "$C/short-physics/m.toml"
-mk nonexistent-interplane; sed 's/^interplane = .*/interplane = "deadbeefdeadbeefdeadbeefdeadbeefdeadbeef"/' "$live" > "$C/nonexistent-interplane/m.toml"
+mk nonexistent-protocol; sed 's/^protocol = .*/protocol = "deadbeefdeadbeefdeadbeefdeadbeefdeadbeef"/' "$live" > "$C/nonexistent-protocol/m.toml"
 mk frozen-live-unbuilt; sed 's/^omega-runtime = .*/omega-runtime = "UNBUILT"/' "$live" > "$C/frozen-live-unbuilt/m.toml"
 # amendments
 amend() { # amend <dir> <n> <manifest-sha> [extra line...]

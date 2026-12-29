@@ -82,4 +82,4 @@ A reader accepts exactly `aien.allen.profile/1`. Any other schema value is refus
 6. **Aienux is the provisioning and capability authority.** Host code only attaches to an existing subject; permissions stay with the approval desk.
 7. **Missing identity is not repaired by creating another.** Not engaged means profile commands refuse; nothing is minted.
 8. **v0 has one subject per root and limited intent semantics.** v1 supports one subject per root and claims no general goals or multiple subjects.
-9. **INTERPLANE is interface and transport.** v1 changes no INTERPLANE wire format; any presentation extension would be a separate, explicitly versioned contract.
+9. **the runtime protocol is interface and transport.** v1 changes no the runtime protocol wire format; any presentation extension would be a separate, explicitly versioned contract.

@@ -64,7 +64,7 @@ Method: downloaded the dry-run artifact (Actions run 38105672607, `dry-run-signe
 | aien-sovereign-core #278 | draft, DIRTY (conflicting), created 2026-10-07, CI success | Its own text: "Not evidence-backed yet; do not merge on this alone." Closes nothing; its issue #277 is CLOSED. Needs a rebase and a decision to keep or close. |
 | aien-protocols #16 | draft, DIRTY, created 2026-10-08 | OSH Platform ABI v1 DRAFT; freezes after the Linux adapter consumes it once. aien-architecture#158 is OPEN. Needs a rebase when the freeze is decided. |
 
-Younger open PRs, for completeness (not older than 3 days): sc #413 (BLOCKED, RUN-2-GB10 evidence), sc #370 (CLEAN, process), aien-architecture #178 (DIRTY, 2026-10-09, process), aienos #300 (draft, DIRTY, 2026-10-10, int8 kernel, waits on Drake's go for the default). omega, physics, spark-rsi, aegis-runtime, interplane: 0 open. Nothing was merged or closed.
+Younger open PRs, for completeness (not older than 3 days): sc #413 (BLOCKED, RUN-2-GB10 evidence), sc #370 (CLEAN, process), aien-architecture #178 (DIRTY, 2026-10-09, process), aienos #300 (draft, DIRTY, 2026-10-10, int8 kernel, waits on Drake's go for the default). omega, physics, spark-rsi, aegis-runtime, protocol: 0 open. Nothing was merged or closed.
 
 ## Release blockers, in order
 

@@ -77,7 +77,7 @@ bash; the adversarial corpus below pins that behaviour (`wrong-type`, `dup-key`,
 Keys read by `check_candidate`: `schema`, `id`, `status`, `created`, `commits.omega`,
 `commits.aienos`, `commits.aien-sovereign-core`, `commits.aien-protocols`,
 `commits.aien-architecture`, `contracts.crumb-spec`, `contracts.spark-crumbs`, optional
-`commits.physics`, `commits.interplane`, every `executables.*`; in an amendment `schema`,
+`commits.physics`, `commits.protocol`, every `executables.*`; in an amendment `schema`,
 `candidate`, `amendment`, `date`, `reason`, `manifest-sha256` and the added `section.key` entries.
 Keys read by `check_pins`: `commits.aien-sovereign-core`, `commits.omega`, `commits.aienos`,
 `commits.physics`, `commits.aien-protocols`, `contracts.crumb-spec`, `contracts.spark-crumbs`,

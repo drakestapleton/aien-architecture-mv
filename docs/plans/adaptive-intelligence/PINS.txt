@@ -1,7 +1,7 @@
 omega 16e729b6d844 main
 spark-rsi 24f412f699f1 main
 aien-protocols 407487b7e163 main
-interplane 667fbe811f78 main
+protocol 667fbe811f78 main
 spark-inquisitor 230d257199b7 main
 benchmarks 8d4dfde8f944 main
 physics 8b23e5a2352e main

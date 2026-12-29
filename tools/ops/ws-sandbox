@@ -3,7 +3,7 @@
 
 Design principles:
   - Canonical stores stay strictly read-only: uses `git clone --shared --no-checkout`
-    from ~/git/<repo>.git or ~/interplane-store-owner/projects/<repo>/repo.git,
+    from ~/git/<repo>.git or ~/omega-store-owner/projects/<repo>/repo.git,
     sharing .git/objects via alternates while keeping .git/refs private and
     blocking direct push to origin. An agent running `git checkout main && git commit`
     cannot mutate canonical refs or bypass the landing route.
@@ -45,7 +45,7 @@ WS_REAP = HERE / "ws-reap"
 DEFAULT_SANDBOX_ROOT = HOME / "sandboxes"
 DEFAULT_CACHE_ROOT = HOME / "cache"
 DEFAULT_GIT_ROOT = HOME / "git"
-DEFAULT_STORE_ROOT = HOME / "interplane-store-owner" / "projects"
+DEFAULT_STORE_ROOT = HOME / "omega-store-owner" / "projects"
 DEFAULT_ARCHIVE_ROOT = HOME / "workspace-archive"
 
 

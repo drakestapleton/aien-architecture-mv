@@ -2,7 +2,7 @@
 
 Part of the finite workstream in `README.md` (not a master plan). Issue: aien-spark/aien-architecture#159. Written 2026-10-08.
 
-Commits read (GitHub `main` on 2026-10-08, local fresh clones): aien-architecture `6b25403`, aien-sovereign-core `d6990e5`, aienos `c63d6db`, omega `b980783`, interplane `a14a1c3`. Open pull requests are proposed work, not current behaviour. Anything below without a cited source is labelled UNVERIFIED.
+Commits read (GitHub `main` on 2026-10-08, local fresh clones): aien-architecture `6b25403`, aien-sovereign-core `d6990e5`, aienos `c63d6db`, omega `b980783`, protocol `a14a1c3`. Open pull requests are proposed work, not current behaviour. Anything below without a cited source is labelled UNVERIFIED.
 
 ## 1. Dependency map: who owns what today
 
@@ -16,12 +16,12 @@ Commits read (GitHub `main` on 2026-10-08, local fresh clones): aien-architectur
 | Native provisioning | aienos `native/kernel/svc/continuity_subject_provision.{h,c}` (`cs_provision`), `continuity_boot.c` | `continuity_boot.c` is TEST-ONLY: empty unless `CK_TEST_CONTINUITY=1`. Only the TEST continuity image provisions a subject; the default image provisions none. | `continuity_boot.c` lines 1-20, 521-522 |
 | Omega bindings | omega `spec/allen.md`, `src/allen/allen_bind.{c,h}` | Three bindings: identity, memory lineage, intent. Header says "ARCH-0035 PROPOSED" (stale, see PR 2). | `spec/allen.md` lines 1-25 |
 | Memory | Cortex journal (ARCH-0022; omega `rx_cortex`, sovereign-core `cortex-rs`) | Owner of memory. Typed, append-only (`omega/spec/state-projection.md` line 32). The subject only holds a lineage reference. | grep |
-| INTERPLANE | aien-spark/interplane | No ALLEN code at `a14a1c3` (recursive case-insensitive grep for "allen" found nothing). | grep |
+| Runtime protocol | aien-spark/protocol | No ALLEN code at `a14a1c3` (recursive case-insensitive grep for "allen" found nothing). | grep |
 | Shell (OSH) | issue aien-architecture#158 | Not built. | issue title only; no code searched beyond the five clones |
 | Deployment record callers | `aien-allen::deployment::append` | No caller in `aien-runtime` or `aien-cli` at `d6990e5` (grep for "deploy" returned nothing). The model-swap record exists as a library only. | grep |
 | Authorization | sovereign-core S4 `authorize` (approver key / approval desk) | Real permission gate for writes. Not influenced by any profile today because no profile exists. | `compose.rs` header lines 8-37 |
 
-Open pull requests elsewhere that this work must not touch: sovereign-core #301, #294, #283, #278; interplane #76 (from the handoff; UNVERIFIED by this audit, not re-listed on 2026-10-08).
+Open pull requests elsewhere that this work must not touch: sovereign-core #301, #294, #283, #278; protocol #76 (from the handoff; UNVERIFIED by this audit, not re-listed on 2026-10-08).
 
 ## 2. Status matrix: issue section 1 (concepts)
 
@@ -51,7 +51,7 @@ Status words: IMPLEMENTED-IN-PR means built in the **sovereign-core persona prof
 | 5 Typed context assembly in production inference | IMPLEMENTED-IN-PR (RunComposeTask path) | Real-model effect NOT_RUN: needs a GPU slot. |
 | 6 General standing-goal kind | BLOCKED | [aienux docs/adr/0018-allen-subject-state-object.md](https://github.com/aien-dev/aienux/blob/9e0e6179140e9571a95f19a1b707ac576e16c859/docs/adr/0018-allen-subject-state-object.md) amendment plus `cs_provision` change. |
 | 7 Scoped memory inspect/correct/forget/export | BLOCKED | Retention/redaction/encryption design vs append-only Cortex. |
-| 8 Shared presentation across interfaces | NOT STARTED | INTERPLANE has no ALLEN code; OSH (#158) not built. Needs an explicit versioned extension. |
+| 8 Shared presentation across interfaces | NOT STARTED | Runtime protocol has no ALLEN code; OSH (#158) not built. Needs an explicit versioned extension. |
 | 9 Continuity, model-change, authorization, isolation, failure tests | PARTIAL: fixture tests for items 1, 2, 9, 10, 11, 12 of issue section 6 in the pending PR. Real-model and model-replacement behaviour: BLOCKED on a GPU slot (owned by another lane). Restart with the model swapped through the supported path: NOT STARTED (no deployment-append caller). | Existing synthetic digest tests do not establish behavioural continuity. |
 | 10 Reproducible instructions, evidence, reviewable PRs | PARTIAL: this audit and the pending PRs. | Native, QEMU and physical runs: NOT_RUN. |
 

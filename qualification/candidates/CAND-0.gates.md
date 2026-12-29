@@ -11,12 +11,12 @@ in a command or file, named), INFERRED, or UNVERIFIED. Nothing here relaxes a ga
 | Candidate manifest, freeze rules, required result fields | `docs/qualification/CANDIDATE.md` (C2), manifest `qualification/candidates/CAND-<n>.toml`, checker `scripts/check_candidate.sh`, test `scripts/test_check_candidate.sh` |
 | Result record | `EvidenceReceiptV1` in aien-sovereign-core `crates/aien-proof/src/evidence.rs` (`cand:<id>` and `exe:<name>=<digest>` go in `external_refs`) |
 | Gate manifest v1 and the runner receipt | ADR 0028 (`docs/adr/0028-aien-test-runner-and-evidence-contract.md`), implemented by `tools/aien-test` in aien-sovereign-core; v2 additions in ADR 0033 (PROPOSED) |
-| Committed `.gate` manifests at the pinned commit | 9 in aien-sovereign-core (`crates/aien-runtime/tests/prefill_e2e2*.gate`); none in omega, physics, aienos, aien-protocols, aien-architecture, interplane (OBSERVED, `find -name '*.gate'`) |
+| Committed `.gate` manifests at the pinned commit | 9 in aien-sovereign-core (`crates/aien-runtime/tests/prefill_e2e2*.gate`); none in omega, physics, aienos, aien-protocols, aien-architecture, protocol (OBSERVED, `find -name '*.gate'`) |
 | Other gate dialects still in use | omega `tools/manifests/*.chiprun` (run by `tools/chip_run.sh`), aienos `scripts/ck_gates.sh` table, aien-proof `crates/aien-proof/gates/*.json` (closure manifests for phases, not CAND-0 gates), CI workflows |
 | Who reads CAND-0 today | omega `tools/c4_requal.sh` reads `qualification/candidates/CAND-0.toml` from aien-architecture `origin/main`; it reports `BOUND` only when status is `frozen` and the omega commit and `aienos.lock` equal the manifest (OBSERVED, `tools/c4_requal.sh` lines 31-37 and 63-64). Keep the `[commits]` key format. |
 
 A multi-repo candidate has a place already: the manifest lists seven repos. No new schema was added; this PR adds two
-optional `[commits]` keys (`physics`, `interplane`) that the checker validates when present, plus informational sections
+optional `[commits]` keys (`physics`, `protocol`) that the checker validates when present, plus informational sections
 (`consumed_pins`, `model`, `toolchain`, `build`, `env`, `hardware`) that the checker ignores.
 
 ## 2. Clean-worktree builds (host only, no chip, no QEMU)
@@ -36,7 +36,7 @@ binaries: `~/workspace/overnight-1005/artifacts-L1-CAND/`. All seven worktrees w
 | Strict mode | default features, `AIEN_DEV_FALLBACK` unset | `dev-fallback` is declared only in `crates/aien-inference-abi/Cargo.toml` and no other crate enables it (OBSERVED, `grep`), so the build is strict. The strict refusal at run time was NOT exercised by this lane. |
 
 Not built by this lane: the aienos Rust kernel and its cargo crates, the QEMU test-variant images, aien-protocols,
-aien-architecture and interplane (no executables in the manifest for them). aienos QEMU and every chip run are NOT_RUN.
+aien-architecture and protocol (no executables in the manifest for them). aienos QEMU and every chip run are NOT_RUN.
 
 ## 3. Reproducibility gaps (precise)
 
@@ -51,7 +51,7 @@ aien-architecture and interplane (no executables in the manifest for them). aien
 - G9, CI tests the stub configuration. aien-sovereign-core CI runs `cargo test --workspace` with `AIEN_DEV_FALLBACK=1` and no native engine link (OBSERVED, `ci.yml` lines 44-47). That is host evidence for the dev configuration, not for the strict native `aien-cli` hashed above.
 - G10, aienos images. The C kernel QEMU gates build their own test-variant images (fw_cfg, SMP skip, store crash, stale handoff, xHCI mutations) through `native/kernel/Makefile` flags. Only the core and full images are in the manifest. The receipt of `ck_gates.sh` carries its own `physical: NOT_RUN`.
 - G11, model location. The checkpoint lives outside every repo (`~/models/TinyLlama-1.1B-Chat-v1.0`). Its sha256 equals `model_sha256` in the committed oracle fixture manifest, which is the only in-repo pin (OBSERVED). The Hugging Face revision is recorded in the directory's `.cache/huggingface` metadata.
-- G12, interplane. Its CI uses pip, pytest and Python scripts. That is the "yardstick outside AIEN" arrangement; the commit is pinned but its gates are not AIEN-native.
+- G12, protocol. Its CI uses pip, pytest and Python scripts. That is the "yardstick outside AIEN" arrangement; the commit is pinned but its gates are not AIEN-native.
 
 ## 4. Required gates for CAND-0
 
@@ -113,13 +113,13 @@ scripts and test headers. Status for every row except the zero-CUDA rows: NOT_RU
 | end to end harness | `bash scripts/verify_all.sh` (`AIENOS_STRICT=1` turns a skipped step into a failure) | QEMU |
 | Machine 1 and hardware | any physical aienos claim | BLOCKED_OPERATOR / BLOCKED_HARDWARE until Drake provides the machine; never inferred from QEMU |
 
-### aien-protocols (7ac6fac), aien-architecture (c5d8097), interplane (58c5198)
+### aien-protocols (7ac6fac), aien-architecture (c5d8097), protocol (58c5198)
 | Repo | Command | Class |
 |---|---|---|
 | aien-protocols | `cargo fmt --all -- --check`; `cargo check --workspace --all-targets`; `cargo clippy --workspace --all-targets -- -D warnings`; `cargo test --workspace --verbose` | host |
 | aien-architecture | `make -C tools/crumb test`; `./tools/crumb/crumb verify .`; `AIEN_OMC=<pinned omc> tests/gates/run.sh doctrine`; `scripts/test_check_candidate.sh`; `scripts/check_candidate.sh qualification/candidates/CAND-0.toml`; `sh scripts/verify-r16-status.sh <omega checkout>` | host |
-| interplane | the `ci.yml` jobs (cargo fmt, clippy, test, conformance; Python fixtures, pytest, trust digest; see gap G12) | host |
-| interplane live model | `qualification.yml` (manual, needs a live model endpoint) | physical or external endpoint, BLOCKED_OPERATOR until an endpoint is named |
+| protocol | the `ci.yml` jobs (cargo fmt, clippy, test, conformance; Python fixtures, pytest, trust digest; see gap G12) | host |
+| protocol live model | `qualification.yml` (manual, needs a live model endpoint) | physical or external endpoint, BLOCKED_OPERATOR until an endpoint is named |
 
 ### All repos
 `crumb verify <repo root>` (CI runs it; last step before any commit).

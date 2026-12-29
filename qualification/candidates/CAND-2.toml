@@ -13,7 +13,7 @@ aien-sovereign-core = "286fa9b7afbc71f06ed7e1dd29f68f36714fd92a"
 aien-protocols = "7ac6facb630ca7e9a6ab4125b292203fe2bb6687"
 aien-architecture = "7390f5d963c54984b89c8a3d6dee4ab0e990b6c5"
 physics = "6d7cf0d4d8eb2cda7b512100ff6058e25dbb3ddf"
-interplane = "204996832b1810673644169716518d42dcda3e0a"
+protocol = "204996832b1810673644169716518d42dcda3e0a"
 
 # The revisions the candidate code consumes (aien-sovereign-core 286fa9b Cargo.lock, git dependencies; checked by
 # scripts/check_candidate_pins.sh). Both repos are archived; their heads (crumb-spec 10b8251, spark-crumbs 98bb7cb)

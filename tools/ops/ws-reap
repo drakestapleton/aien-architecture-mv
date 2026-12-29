@@ -67,7 +67,7 @@ HARD_PROTECTED_PREFIXES = (
     HOME / "work" / "lean-verification",
     HOME / "work" / "muse-bin",
     HOME / "work" / "mathlib4-shared",
-    HOME / "interplane-store-owner",
+    HOME / "omega-store-owner",
     HOME / "radicle-storage-frozen",
 )
 

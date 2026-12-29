@@ -14,9 +14,9 @@ aien-sovereign-core = "dffdbd195edcbe1ec3bd2fa255355b15c530f31e"
 aien-protocols = "28bc49ec57a89398fcb463cf71c0add7fcd2ef6c"
 aien-architecture = "c9dd6f37b6b83fad5e45662ee6ab423a8b74551d"
 physics = "048e5f5e881b092733baaf65d0ace46abda7f908"
-interplane = "e0d6863e2598a147babbf8b707b88c2aedba0872"
+protocol = "e0d6863e2598a147babbf8b707b88c2aedba0872"
 # aien-protocols: sovereign-core consumes it as aien-dev/aien-protocols-mv (sovereign-core #906), the same repository.
-# aien-architecture: main at freeze (before this manifest). interplane: its main at freeze; not consumed by any CAND-5
+# aien-architecture: main at freeze (before this manifest). protocol: its main at freeze; not consumed by any CAND-5
 # build item.
 
 # The revisions the candidate code consumes (sovereign-core dffdbd19 Cargo.lock). crumb-spec is consumed as

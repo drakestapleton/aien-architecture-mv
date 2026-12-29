@@ -1,13 +1,13 @@
 # ADR 0047: OpenHumanity Constitutional Layer, Proof-First Peer Entry, and Dec 2026 Mesh Wiring
 
-**Status:** Accepted by operator Drake Stapleton (2026-12-12). Track A fixes across `omega-halo`, `bazinga`, and `p2126` (`omega-inspector`, `synapse-claims`, `interplane-native`) are landed; Phase 1 wiring in `open-humanity` is queued next.
+**Status:** Accepted by operator Drake Stapleton (2026-12-12). Track A fixes across `omega-halo`, `bazinga`, and `p2126` (`omega-inspector`, `synapse-claims`, `forge-native`) are landed; Phase 1 wiring in `open-humanity` is queued next.
 **Related:** ARCH-0017 (ARGUS defensive plane), ARCH-0024 (Omega is the destination language), ARCH-0027 (Lean formal oracle), ARCH-0045 (Sovereign Intelligence center), ARCH-0046 (Omega NG seeded compiler).
 
 ---
 
 ## Context
 
-By December 2026, Sovereign Intelligence spans four peer-network and verification repositories (`open-humanity`, `bazinga`, `omega-halo`, `omega-droid-net`) plus fleet and verification companions (`omega-fleet`, `omega-telepathy`, `omega-exit`, and the `p2126` toolchain `omega-inspector`, `synapse-claims`, `interplane-native`).
+By December 2026, Sovereign Intelligence spans four peer-network and verification repositories (`open-humanity`, `bazinga`, `omega-halo`, `omega-droid-net`) plus fleet and verification companions (`omega-fleet`, `omega-telepathy`, `omega-exit`, and the `p2126` toolchain `omega-inspector`, `synapse-claims`, `forge-native`).
 
 Left unconnected, each layer solves one mechanism without a shared constitutional root, and six Phase 0 trust-chain, wire-format, and compiler-lifter gaps remained open across `omega-halo`, `bazinga`, and `p2126`:
 
@@ -15,7 +15,7 @@ Left unconnected, each layer solves one mechanism without a shared constitutiona
 2. `bazinga`: unverified `OMQT01` revocation/quarantine trailers in both Bridge and Funnel parsers, and an unenforced `OMIN01` `max_cycles` budget check in `admit-atom`.
 3. `p2126/omega-inspector`: `osc1ir_to_lean4.om` silently dropping unhandled `OSC1IR` opcodes into passable Lean stubs, missing decoding for `OSC1IR v2` contract fields, and a mismatched `OMSC01` header-length theorem in `OmegaInspectorComposition.lean` vs `capsule.om` (`672` B = `32 + 10 * 64`).
 4. `p2126/synapse-claims`: `omfb-broker` verifying `OMFB01` leases only against embedded public keys unless explicitly pinned, not checking `--fd-delta` against `omin[144..151]`, sharing one boolean across unrelated `--resource` indices on `BOARD.md`, and hard-stalling at 8,192 frames without atomic archival rotation.
-5. `p2126/interplane-native`: `ipl-v2` verifying `OMRC01` with stale `OMQT01` parsers, missing mandatory actor public-key pinning and `OMRC01 + OMIN01` budget binding on `interplane-land 2`, and `ipl verify` skipping stored capsule re-verification.
+5. `p2126/forge-native`: `ipl-v2` verifying `OMRC01` with stale `OMQT01` parsers, missing mandatory actor public-key pinning and `OMRC01 + OMIN01` budget binding on `protocol-land 2`, and `ipl verify` skipping stored capsule re-verification.
 
 On 2026-12-12, Drake directed a strict Track A -> Phase 1 order engineered for long-horizon continuity (2100): close all Phase 0 security and formal-verification defects before wiring `open-humanity` as the constitutional layer.
 

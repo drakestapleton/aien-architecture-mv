@@ -4,7 +4,7 @@
 
 **Method.** Every "what runs" claim below names the live default-branch commit and the file, pull request or receipt that proves it, read on 2026-10-10. Plan wording was not used as evidence. Where a reading came from a read-only scout and was not re-opened by the author it is marked UNVERIFIED. Nothing is marked done because a document says so.
 
-**Mains read (2026-10-10):** aienos `e90226ba`, aien-sovereign-core `2d5f2093`, omega `16e729b6`, physics `8b23e5a2`, aegis-runtime `f4e87095`, spark-rsi `24f412f6`, aien-protocols `66610096`, interplane `f1cc43cd`, aien-architecture `319b248b`.
+**Mains read (2026-10-10):** aienos `e90226ba`, aien-sovereign-core `2d5f2093`, omega `16e729b6`, physics `8b23e5a2`, aegis-runtime `f4e87095`, spark-rsi `24f412f6`, aien-protocols `66610096`, protocol `f1cc43cd`, aien-architecture `319b248b`.
 
 ## 1. The acceptance test this assesses
 
@@ -68,7 +68,7 @@ WHOLE-SYSTEM-E2E, as posted on aien-architecture#190: one installation, one run,
 | campaign verifier crate and the NEXT-PHASE-2 receipt script with explicit NOT_RUN never counted as PASS | `crates/aien-campaign-verifier`; `docs/campaigns/next-phase-2/make-receipt.sh:10-44` |
 | spark-rsi blind judge: receipt digest over length-prefixed fields, P-256 signature, `verify_for_promotion` requires format version 2 and matching subject, policy and holdout digests | `src/evaluator/mod.rs:124-262`, `src/actor/judge.rs:381-537`; spark-rsi#34 |
 | AT-0 and AT-1 evaluators: separate code base, exact verdict identities compared across the Spark and the MacBook, withheld cases under commitment, mutants | omega `research/atemporal/at1/evaluator`, `evidence/AT1/` (omega#395, #396) |
-| interplane provenance: a real model turn chained to a judged, approved, acknowledged record; retained output required for claimed test digests | interplane#89, #90, #91 |
+| protocol provenance: a real model turn chained to a judged, approved, acknowledged record; retained output required for claimed test digests | protocol#89, #90, #91 |
 
 **Gaps.** (a) The only verifier that has judged a whole-system run is the five-line document checker inside the demo driver; it is shell in the same script as the executor, not separate code. (b) spark-rsi's `judge`, `cycle` and `daemon` subcommands hard-code `policy_file: None` (`src/main.rs:344,383,416`, verified), so they emit version 1 receipts; version 2 is reachable only through the judge binary with a policy file. (c) Cross-machine verdict comparison exists for AT-1 only; nothing of the runtime has been verified on a second machine. (d) No shared verdict-identity contract across verifiers: AT-1 has `verdict_id`, spark-rsi has `receipt_digest`, the campaign verifier has its own JSON; `aien-protocols` has `specs/evaluation` and `specs/evidence-receipt/SUBSET.md` but nothing frozen there (only `osc-unit-artifact` is FROZEN).
 
@@ -85,11 +85,11 @@ WHOLE-SYSTEM-E2E, as posted on aien-architecture#190: one installation, one run,
 
 ## 3. Component findings outside the six steps
 
-- **AEGIS (aegis-runtime `f4e87095`).** Last functional change 2026-10-01 (#35); the default inference backend returns a mock regardless of the model path given (`src/inference.rs:504-515`, verified); the heartbeat polls Modular MAX on port 18006 (`src/heartbeat.rs:109`, scout) although MAX was left by decision (2026-10-02); README states a 30 s heartbeat, code defaults to 60 s; README calls the vault a hardware TPM and also says "not a TPM". AEGIS as it stands is not on the path of any acceptance step; the interplane adapter links it only for `pre_dispatch_check` (scout).
+- **AEGIS (aegis-runtime `f4e87095`).** Last functional change 2026-10-01 (#35); the default inference backend returns a mock regardless of the model path given (`src/inference.rs:504-515`, verified); the heartbeat polls Modular MAX on port 18006 (`src/heartbeat.rs:109`, scout) although MAX was left by decision (2026-10-02); README states a 30 s heartbeat, code defaults to 60 s; README calls the vault a hardware TPM and also says "not a TPM". AEGIS as it stands is not on the path of any acceptance step; the protocol adapter links it only for `pre_dispatch_check` (scout).
 - **RSI (spark-rsi `24f412f6`).** Daemon loop Observe, Propose, Verify, Balance, Ratify; ledger in SQLite; sandboxes via docker or bwrap; depends on MAX 18006 and Cortex 18080 in code (`src/main.rs:150-200`, scout); needs a sibling `../aien-protocols` checkout to build (`Cargo.toml:43-45`, scout) although the README says standalone; one Python script remains (`scripts/drive_aien_code.py`, scout). Judge receipts: see E5 gap (b).
 - **FORGE (physics `8b23e5a2`).** The driver-layer lifecycle, submission and allocation API consumed by omega through `physics.lock`; host gates run six jobs, five chip jobs are SKIP-only in CI (chip time is local); evidence folders AR2, FORM0, M19R, PD0B, m15, m16; open issue physics#2 (physical frame authority, needs a boot). The GB10 out-of-memory root cause (forced-contiguous main context buffer, omega#327) is documented; the mitigation is the reservation path, not a driver fix.
 - **Protocols (aien-protocols `66610096`).** Nine crates; only `osc-unit-artifact` is FROZEN; `evidence-receipt` has a SUBSET only; OSH Platform ABI v1 is an open DRAFT PR (#16, checks green). The acceptance test's receipt and verdict shapes have no frozen home yet.
-- **INTERPLANE (interplane `f1cc43cd`).** 80 Python files and 74 Rust files in the tree; the AIEN adapter itself is Rust and pins aien-sovereign-core at `9b5e6e8` (scout); qualification runs on a self-hosted runner by hand. Drake's "no Python in any repo" rule and INTERPLANE's examples disagree; INTERPLANE is declared to belong to neither side. Recorded, not resolved.
+- **the runtime protocol (protocol `f1cc43cd`).** 80 Python files and 74 Rust files in the tree; the AIEN adapter itself is Rust and pins aien-sovereign-core at `9b5e6e8` (scout); qualification runs on a self-hosted runner by hand. Drake's "no Python in any repo" rule and the runtime protocol's examples disagree; the runtime protocol is declared to belong to neither side. Recorded, not resolved.
 - **Aienux (aienos `e90226ba`).** All 24 QEMU CK gates PASS at `7f0de7e` (#295); native GB10 bring-up B4 to B7a merged 2026-10-10 (#296 to #299), B7b hardware boot needs a machine window; M4 storage native atomicity FAIL waits on TRUST-1 (#32); M5, M6, M7, M8 open (#32 to #35). Native Aienux is NOT_RUN for every acceptance step.
 - **Omega (omega `16e729b6`).** Substrate, numerics, GPU engine, OSH, `rx_cortex`, the AT evaluators; 0 open PRs; open issues are research tracking (#358, #371), OSH follow-ups (#344) and two GB10 performance and memory items (#327, #328).
 
@@ -106,7 +106,7 @@ WHOLE-SYSTEM-E2E, as posted on aien-architecture#190: one installation, one run,
 | D7 | spark-rsi README: standalone build; evidence receipt cites CI "Test & Invariant Verification" | needs `../aien-protocols` sibling; workflow is "Sovereign CI" | spark-rsi `Cargo.toml:43-45`, `.github/workflows/ci.yml` |
 | D8 | physics driver header: "shared by M16 qualification and M17" | no M17 directory | physics tree |
 | D9 | `DEMO-v1.md` requires a restart step | the restart receipts exist only from v3 onward (S5), and are graceful stops | aien-sovereign-core `docs/campaigns/allen-e2e/` |
-| D10 | interplane README: "no model, no GPU, no network" offline example | the example is `python3 examples/offline/run_offline.py`; the org rule is no Python | interplane `README.md` |
+| D10 | protocol README: "no model, no GPU, no network" offline example | the example is `python3 examples/offline/run_offline.py`; the org rule is no Python | protocol `README.md` |
 
 Correction (2026-10-16, #198): the D9 row overstates the gap. In aien-sovereign-core `docs/campaigns/allen-e2e/`, S5 in v1 and v3 is a `kill -9` restart (exit 137, `receipts-v1.jsonl`, `receipts-v3.jsonl`, both PASS; v2 S5 is NOT_RUN). Only the v4-gb10 S5 is a graceful stop, by the chip safety rule, and `DEMO-v4-gb10.md` already says so and points to the CPU legs for `kill -9` evidence. No demo document needs a change for D9.
 

@@ -349,7 +349,7 @@ under_only() {
 }
 want() { case ",$CLASSES," in *",$1,"*) return 0 ;; esac; return 1; }
 
-# "pushed" means present in the git store Interplane serves (~/git/<name>.git),
+# "pushed" means present in the git store Forge serves (~/git/<name>.git),
 # not merely on some remote: a push to a scratch bare repo or a GitHub mirror
 # leaves no copy where the team reads code from.
 GITSTORE="${SPARK_CLEANUP_GITSTORE:-$H/git}"

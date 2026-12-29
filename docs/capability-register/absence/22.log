@@ -16,12 +16,12 @@ $ gh search code --owner aien-dev CuTe --limit 30 --json repository,path --jq '.
 aien-dev/CUDApp docs/learn53/PLAN.md
 aien-dev/CUDApp docs/device-trace/REPRODUCE.md
 aien-dev/CUDApp src/omega_gpu_engine.h
-aien-dev/interplane.io .crumb
+aien-dev/forge-site .crumb
 aien-dev/aien-architecture-mv docs/06-jspace.md
 aien-dev/omega-mv spec/plan-reuse.md
 aien-dev/aienux docs/GB10_HARDWARE_QUALIFICATION.md
 aien-dev/spark-rsi-mv src/ledger/schema.rs
-aien-dev/interplane-mv bench/PROTOCOL-0.3.md
+aien-dev/protocol-mv bench/PROTOCOL-0.3.md
 aien-dev/spark-rsi-mv src/supervisor/ipc.rs
 aien-dev/aien-architecture-mv docs/errata/m19-errata.md
 aien-dev/spark-rsi-mv src/isolation/container.rs

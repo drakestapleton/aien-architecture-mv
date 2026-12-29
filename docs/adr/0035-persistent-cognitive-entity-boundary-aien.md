@@ -4,7 +4,7 @@
 **Author:** Claude (Fable 5.1) for Drake Stapleton. Investigation: `~/handoffs/2026-10-04-allen-architecture-investigation.md`; drift re-audit before implementation: `~/handoffs/2026-10-04-allen-phase-a-delta.md`.
 **Supersedes:** nothing. **Amends (on acceptance, applied 2026-10-06):** `doctrine/ARCHITECTURE.md` §1.2 gloss of AIEN PROPOSES ("initiates intent" moves to Aien), §1.3 creed, §2.8 ownership table (new rows). **Already changed in companion PRs (no acceptance needed; they state facts about code):** `doctrine/AIEN.md` §10 model-generation naming (this PR, second commit); aienos `docs/ARCHITECTURE.md` §10 and `CONTEXT.md` "AIEN Agent" (aien-dev/aienux#259); omega `spec/allen.md` (aien-spark/omega#276).
 **Related:** ARCH-0007 (J-Space effect boundary), ARCH-0011 (inference context is model state), ARCH-0015 (resident semantic store), ARCH-0016 (resident reaction system; readiness, not turn order), ARCH-0020 (belief / estimation), ARCH-0022 (Cortex owner), ARCH-0024 (Rust scaffolding, Omega destination), ARCH-0028 (aien-test), omega R16 (orchestrator retirement); aienos ADR 0006, 0007, 0015, 0016, 0017, **[aienux docs/adr/0018-allen-subject-state-object.md](https://github.com/aien-dev/aienux/blob/9e0e6179140e9571a95f19a1b707ac576e16c859/docs/adr/0018-allen-subject-state-object.md) (Aien subject state object, PROPOSED)**.
-**Evidence base:** GitHub `main` on 2026-10-04: aien-architecture 6c95697, aienos fbbfc9c, omega e5593ae, aien-sovereign-core 6c28524, aegis-runtime f4e8709, aien-protocols 3a4cdbe, interplane 59bb72b. Branches: aienos `feat/allen-subject-state` (cd4b089, PR #259), omega `feat/allen-v0` (7151e45, PR #276). Code beats plans.
+**Evidence base:** GitHub `main` on 2026-10-04: aien-architecture 6c95697, aienos fbbfc9c, omega e5593ae, aien-sovereign-core 6c28524, aegis-runtime f4e8709, aien-protocols 3a4cdbe, protocol 59bb72b. Branches: aienos `feat/allen-subject-state` (cd4b089, PR #259), omega `feat/allen-v0` (7151e45, PR #276). Code beats plans.
 **Name:** Aien is a proper name, not an acronym; no five words are manufactured for it. When this record was accepted the subject was named ALLEN, echoing Alan Turing (spelled Alan), whose measurement line the project already carries, and the project creator's first best friend; it was not changed to ALAN. Allen has now evolved into the final Aien (2026-10-26).
 
 Citation note: in this repository "ADR 0035" and ARCH-0035 name the same decision.
@@ -19,7 +19,7 @@ Until now the word AIEN meant four things: the whole living system, the thinking
 
 1. `doctrine/ARCHITECTURE.md` §1.1 and §2.2 define AIEN as the cognitive layer. ADR 0016 defines AIEN as "a persistent resident computational organism" with AIEN, Omega and AEGIS as its faculties. aienos `docs/ARCHITECTURE.md` §10 said "The persistent thing is AIEN itself." `doctrine/AIEN.md` §10.2 named model generations "AIEN-N", "AIEN-N+1", while §12.1 says "AIEN is Not a Weight Matrix" and aienos `CONTEXT.md` says a model is a replaceable component with no identity.
 2. Code on `main` (re-audited 2026-10-04 before implementation; delta note): aienos holds the AgentRoot (continuity kind 16), ContinuityManifest (kind 17) and the branch table (kind 18, `cc_state`) over Store v1 (aienos ADR 0016, PROPOSED), resolved by `native/kernel/svc/continuity_resolve.c`; the manifest has no free slot; the resolver ignores untracked kinds. omega `src/runtime/rx_aien.h` implements AIEN as a resident faculty (observe, predict, explain, assess, plan) whose goal object is "written from outside" and labelled "(external, human)"; the only path for that write is `rx_world_publish_external` under the World's external-subject capability; a World holds it in memory only. omega `rx_cortex` is the canonical Cortex (ARCH-0022); its journal header reserves a word for a future machine identity and has no identity, self or goal record kind. The model's identity in code is a digest in the boot handoff (`native/boot/handoff.h: model_sha256`); there is no ModelId type.
-3. INTERPLANE's runtime-side counterparty is a `RuntimeAuthority` (decide / execute / catalog); its session is an opaque handle. It has no concept of agent identity or continuity.
+3. The runtime protocol's runtime-side counterparty is a `RuntimeAuthority` (decide / execute / catalog); its session is an opaque handle. It has no concept of agent identity or continuity.
 4. `doctrine/ARCHITECTURE.md` §2.8 has no rows for identity, standing intent or the identity-to-memory binding.
 
 ## 2. The collision this resolves
@@ -72,7 +72,7 @@ IDENTITY-TO-MEMORY BINDING. EVERYTHING ELSE KEEPS ITS PRESENT OWNER.
 | identity <-> Cortex journal <-> World subject binding | absent | Aien (binding record); the mechanisms stay with AIENOS and omega |
 | everything else in ARCHITECTURE §2.8 | unchanged | unchanged |
 
-What did **not** change: AIEN cognition (`rx_aien` reads the same goal object, unmodified), R16 (no loop, no faculty call), Omega, AEGIS, Cortex ownership (ARCH-0022; one lineage reference read, nothing written by Aien), J-Space ownership, INTERPLANE authority (`INTERPLANE IMPACT: NONE`), the AIENOS capability authority (the only mint).
+What did **not** change: AIEN cognition (`rx_aien` reads the same goal object, unmodified), R16 (no loop, no faculty call), Omega, AEGIS, Cortex ownership (ARCH-0022; one lineage reference read, nothing written by Aien), J-Space ownership, the runtime protocol authority (`PROTOCOL IMPACT: NONE`), the AIENOS capability authority (the only mint).
 
 ## 6. Invariants
 
@@ -130,9 +130,9 @@ None to the root. The AIENOS capability authority remains the only mint. Aien ho
 
 Aien is continuity kind 24 ([aienux docs/adr/0018-allen-subject-state-object.md](https://github.com/aien-dev/aienux/blob/9e0e6179140e9571a95f19a1b707ac576e16c859/docs/adr/0018-allen-subject-state-object.md)). Kinds 16 to 23 are unchanged; the resolver gains one pass per kind-24 object. ADR 0015's live-authority rule is unchanged: the in-memory copy is authoritative while running; storage is recovery material. The first subject object is written by the kernel inside the identity provisioning transaction ([aienux docs/adr/0018-allen-subject-state-object.md](https://github.com/aien-dev/aienux/blob/9e0e6179140e9571a95f19a1b707ac576e16c859/docs/adr/0018-allen-subject-state-object.md) §2.7), so no crash leaves an identity without its subject; restore resolves it read-only and never mints. The manifest link to the subject head and display of kind 24 by the recovery tools are FUTURE.
 
-## 12. Interplane implications
+## 12. Forge implications
 
-`INTERPLANE IMPACT: NONE`. No wire change. INTERPLANE's runtime-side counterparty stays the runtime authority; Aien is Store state and World publication, never a party, adapter, dialect or transport. Carrying the subject id in the host-side `AuthorityContext` is a possible later cut and is not part of v0.
+`PROTOCOL IMPACT: NONE`. No wire change. The runtime protocol's runtime-side counterparty stays the runtime authority; Aien is Store state and World publication, never a party, adapter, dialect or transport. Carrying the subject id in the host-side `AuthorityContext` is a possible later cut and is not part of v0.
 
 ## 13. Backward compatibility
 

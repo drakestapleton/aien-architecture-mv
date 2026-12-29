@@ -14,8 +14,8 @@ aien-sovereign-core = "d5b78ff7a6be14d23e3cb00d3f9c4b4751442ffa"
 aien-protocols = "7ac6facb630ca7e9a6ab4125b292203fe2bb6687"
 aien-architecture = "aa13da7ece74aaf50fb6e891e58959466a31ce8d"
 physics = "6d7cf0d4d8eb2cda7b512100ff6058e25dbb3ddf"
-interplane = "11a753f2de00b57eb0908cf89d86bcb46868d942"
-# aien-architecture: main at freeze (before this manifest). interplane: its main at freeze; not consumed by any CAND-4 build item.
+protocol = "11a753f2de00b57eb0908cf89d86bcb46868d942"
+# aien-architecture: main at freeze (before this manifest). protocol: its main at freeze; not consumed by any CAND-4 build item.
 
 # The revisions the candidate code consumes (aien-sovereign-core d5b78ff Cargo.lock, git dependencies; checked by
 # scripts/check_candidate_pins.sh). Read from GitHub at d5b78ff on 2026-10-06.

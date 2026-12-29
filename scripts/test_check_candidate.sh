@@ -85,7 +85,7 @@ grep -q '^status = "frozen"' "$live" && pass=$((pass+1)) || { bad=$((bad+1)); ec
 ghexpect 0 "gh path: live CAND-0 valid" "$live"
 [ "$(wc -l < "$log")" -eq 9 ] && pass=$((pass+1)) || { bad=$((bad+1)); echo "TEST FAIL: expected 9 gh calls for the live manifest, got $(wc -l < "$log")"; }
 sed 's/^physics = .*/physics = "abc123"/' "$live" > "$tmp/p1.toml";   expect 1 "short physics sha" "$tmp/p1.toml"
-sed 's/^interplane = .*/interplane = "deadbeefdeadbeefdeadbeefdeadbeefdeadbeef"/' "$live" > "$tmp/p2.toml"; expect 1 "nonexistent interplane sha" "$tmp/p2.toml"
+sed 's/^protocol = .*/protocol = "deadbeefdeadbeefdeadbeefdeadbeefdeadbeef"/' "$live" > "$tmp/p2.toml"; expect 1 "nonexistent protocol sha" "$tmp/p2.toml"
 sed 's/^omega-runtime = .*/omega-runtime = "UNBUILT"/' "$live" > "$tmp/p3.toml"; expect 1 "frozen live manifest with UNBUILT" "$tmp/p3.toml"
 
 # --- amendments: <stem>.amendment-<n>.toml next to the manifest is read; a frozen manifest edit is refused.

@@ -4,7 +4,7 @@ schema = "CandidateManifestV1"
 id = "CAND-1"
 status = "frozen"
 created = "2026-10-05"
-note = "CAND-0 plus the 2026-10-05 overnight fixes, frozen 2026-10-05T05:35Z from GitHub mains and the lock chain (sovereign-core omega.lock -> omega; omega physics.lock, aienos.lock). Fixes since CAND-0: INTERPLANE false PASS on empty or partial runs and session cleanup (interplane #48, #49); R16 map reconciled on the frozen set (omega #279, #283, #284, #285; 513/0/0); R11 living run that was skipped now reports NOT_RUN (omega #283); COMPOSITION-2 GPU link (omega #283); repro gaps G6 (omega #281), G7 and G13 (sovereign-core #212); KV lifecycle and copy-on-write accounting (sovereign-core #209); native GB10 e2e shapes and a paged_attention_batch chip case (sovereign-core #211, #213); TRUST prebuilt binaries (aienos #262). The R16 map lives in omega; the map-only commit 80ca5d4 is code-identical to cb06d08 (checked with git diff excluding the map and .crumb files) and is the tree the CAND-1 R16 harness runs from. Evidence publication and docs commits are not code candidates. Executable digests: lane C1, 2026-10-05, host only, two clean builds each, all identical; recipe and results in CAND-1.gates.md."
+note = "CAND-0 plus the 2026-10-05 overnight fixes, frozen 2026-10-05T05:35Z from GitHub mains and the lock chain (sovereign-core omega.lock -> omega; omega physics.lock, aienos.lock). Fixes since CAND-0: the runtime protocol false PASS on empty or partial runs and session cleanup (protocol #48, #49); R16 map reconciled on the frozen set (omega #279, #283, #284, #285; 513/0/0); R11 living run that was skipped now reports NOT_RUN (omega #283); COMPOSITION-2 GPU link (omega #283); repro gaps G6 (omega #281), G7 and G13 (sovereign-core #212); KV lifecycle and copy-on-write accounting (sovereign-core #209); native GB10 e2e shapes and a paged_attention_batch chip case (sovereign-core #211, #213); TRUST prebuilt binaries (aienos #262). The R16 map lives in omega; the map-only commit 80ca5d4 is code-identical to cb06d08 (checked with git diff excluding the map and .crumb files) and is the tree the CAND-1 R16 harness runs from. Evidence publication and docs commits are not code candidates. Executable digests: lane C1, 2026-10-05, host only, two clean builds each, all identical; recipe and results in CAND-1.gates.md."
 
 [commits]
 omega = "cb06d081901c03063945a99ffed1c58d33397e9c"
@@ -13,7 +13,7 @@ aien-sovereign-core = "2eec75b08aeb8f9d11f950070e13f6c2c046cf24"
 aien-protocols = "7ac6facb630ca7e9a6ab4125b292203fe2bb6687"
 aien-architecture = "9201869396bc1dd2043be6379989df4f262fc24b"
 physics = "6d7cf0d4d8eb2cda7b512100ff6058e25dbb3ddf"
-interplane = "5330a1cf92a33464136772d4d1d5b343ebc293c1"
+protocol = "5330a1cf92a33464136772d4d1d5b343ebc293c1"
 
 # Contracts are pinned to the revisions the candidate code consumes (aien-sovereign-core Cargo.lock,
 # git dependencies). Both repos are archived; their HEADs (crumb-spec 10b825133580f7a4388ce78aca64b5db52c5d35b,
@@ -101,4 +101,4 @@ kernel = "Linux 7.0.0-1019-nvidia, aarch64"
 os = "Ubuntu 24.04.5 LTS"
 cpu = "20 cores: Cortex-X925 and Cortex-A725"
 memory = "127598528 kB"
-gpu-load-note = "The GPU was shared at freeze time and through the night (ollama llama-server 15.8 GB and an atlas image python process 18.4 GB resident, util 92-96% at 05:10Z, interplane bench campaign until about 08:00Z). Chip timing taken under that load must say so; the CAND-0 attention A/B showed identical times for two code versions under it."
+gpu-load-note = "The GPU was shared at freeze time and through the night (ollama llama-server 15.8 GB and an atlas image python process 18.4 GB resident, util 92-96% at 05:10Z, protocol bench campaign until about 08:00Z). Chip timing taken under that load must say so; the CAND-0 attention A/B showed identical times for two code versions under it."

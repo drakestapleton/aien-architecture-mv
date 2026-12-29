@@ -9,4 +9,4 @@ api repos/aien-dev/aien-architecture/commits/c5d80978c7a22cc039e67def9745cede501
 api repos/aien-dev/crumb-spec/commits/24194d1b7917ef19244aae6bcaff510686b75fef -q .sha
 api repos/aien-dev/spark-crumbs/commits/9355a92bc9adfe95a6ec5f8ac926f38a0b6e7db2 -q .sha
 api repos/aien-dev/physics/commits/6d7cf0d4d8eb2cda7b512100ff6058e25dbb3ddf -q .sha
-api repos/aien-dev/interplane/commits/58c5198a17b94bd8830305e81d3a82a369ee3bd4 -q .sha
+api repos/aien-dev/protocol/commits/58c5198a17b94bd8830305e81d3a82a369ee3bd4 -q .sha

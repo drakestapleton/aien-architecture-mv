@@ -2,7 +2,7 @@
 Orchestrator: Claude (Fable 5.1) session 65ed29. Fresh clones of GitHub default branches under ~/workspace/adaptive/ (PINS.txt). Detail per area in inventory/*.md with file:line evidence.
 
 ## Pinned sources
-omega 16e729b6d844 | spark-rsi 24f412f699f1 | aien-protocols 407487b7e163 | interplane 667fbe811f78 | spark-inquisitor 230d257199b7 (ARCHIVED) | benchmarks 8d4dfde8f944 | physics 8b23e5a2352e | aien-sealed 3a6659dc63b2 | aienos 3b2004b692a7 | aegis-runtime 1eba7a7223ba | aien-sovereign-core 00e7ef05302c | cortex-rs 0606636f110d (ARCHIVED)
+omega 16e729b6d844 | spark-rsi 24f412f699f1 | aien-protocols 407487b7e163 | protocol 667fbe811f78 | spark-inquisitor 230d257199b7 (ARCHIVED) | benchmarks 8d4dfde8f944 | physics 8b23e5a2352e | aien-sealed 3a6659dc63b2 | aienos 3b2004b692a7 | aegis-runtime 1eba7a7223ba | aien-sovereign-core 00e7ef05302c | cortex-rs 0606636f110d (ARCHIVED)
 Also ARCHIVED on GitHub: spark-supervisor, spark-hive, spark-dream, spark-crumbs, spark-adapters, aien-harness. Not modified; nothing live depends on them (evidence-chain.md, spark-rsi.md).
 
 ## Classification
@@ -24,11 +24,11 @@ Also ARCHIVED on GitHub: spark-supervisor, spark-hive, spark-dream, spark-crumbs
 | 14 | Authenticated measured execution feed for RSI | any | Missing (archived supervisor not vendored) | |
 | 15 | Evaluation receipt types + P-256 signing | aien-protocols | Implemented but disconnected (only archived inquisitor + spark-rsi use) | inventory/evidence-chain.md |
 | 16 | TRN1 execution transcript (spec, C verifier, corpus) | aien-protocols | Implemented but disconnected: "not yet produced by any runtime"; unsigned | |
-| 17 | Judge receipt verification (rsi-eval/2), conformance corpus + negative controls V1-V8 | interplane | Implemented and integrated | |
-| 18 | AIEN adapter evidence export | interplane | Implemented, unsigned (same-user forgeable per its docs) | |
+| 17 | Judge receipt verification (rsi-eval/2), conformance corpus + negative controls V1-V8 | protocol | Implemented and integrated | |
+| 18 | AIEN adapter evidence export | protocol | Implemented, unsigned (same-user forgeable per its docs) | |
 | 19 | spark-inquisitor evaluators | spark-inquisitor | Superseded (sovereign-core dropped them; archived) | |
 | 20 | benchmarks main harness | benchmarks | Experimental: cannot build from a fresh clone (missing sibling canonical-branch-native-runtime) | |
-| 21 | Unified receipt format; longitudinal history store; independent audit chain | benchmarks/protocols/interplane | Missing | |
+| 21 | Unified receipt format; longitudinal history store; independent audit chain | benchmarks/protocols/protocol | Missing | |
 | 22 | cortex-rs service on :18080 and all agent memory callers | sovereign-core | Superseded by doctrine (rx_cortex.h), still LIVE in practice; no import path into CxStore | inventory/authority-and-cortex.md |
 | 23 | aegis-runtime ExecutionAuthority/RunBudget/EmergencyStop | aegis-runtime | Types only, nothing enforces them; real enforcement = skill allowlist + probe gate | |
 | 24 | Experiment authority entry: RunComposeTask -> compose run (AEGIS verify, World commit, Cortex journal) -> approval desk for effects | sovereign-core | Implemented and integrated | control.rs:89 |
@@ -37,7 +37,7 @@ Also ARCHIVED on GitHub: spark-supervisor, spark-hive, spark-dream, spark-crumbs
 ## Ownership freeze (Gate 0)
 - Cortex: omega CxStore is the only writer path. No new caller of cortex-rs or aienos-cortex. Legacy records enter only as CX_K_IMPORTED.
 - Omega runtime (Agent A): src/runtime/rx_living.c, rx_aien.c, rx_cortex_record.c + tests/runtime. Physics (Agent B): src/physics0, tests/physics0, new learner VERSION (seal-1 trees frozen). Shared Makefile edits: orchestrator only, serial.
-- Agent F owner change: spark-inquisitor is archived and superseded; negative/tamper tests belong in interplane conformance + aien-protocols verifiers (Agent D). Recorded as a directive discrepancy, no decision needed.
+- Agent F owner change: spark-inquisitor is archived and superseded; negative/tamper tests belong in protocol conformance + aien-protocols verifiers (Agent D). Recorded as a directive discrepancy, no decision needed.
 - aegis-runtime is not an enforcement point today; bounded experiments go through sovereign-core RunComposeTask + omega World authority (aienos cap table).
 
 ## Prioritized gap list

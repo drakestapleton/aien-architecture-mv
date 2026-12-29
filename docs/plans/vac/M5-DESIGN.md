@@ -1,7 +1,7 @@
 # VAC M5: bounded RSI hookup, design note (IMPLEMENTED, 2026-10-08)
 
 Status: IMPLEMENTED 2026-10-08 (see "Outcome" at the end). The design text below is kept as written; where the build differs, the Outcome section wins. Original status line: PROPOSED, nothing implemented. Every claim about current code cites spark-rsi
-`origin/main` e5aab9a, interplane `origin/main` 04a05dc, or aien-protocols `origin/main`, read on
+`origin/main` e5aab9a, protocol `origin/main` 04a05dc, or aien-protocols `origin/main`, read on
 2026-10-08. Build work starts only after M4 (clean-clone reproducibility) is qualified, per the
 directive's Phase 5 rule.
 
@@ -9,7 +9,7 @@ directive's Phase 5 rule.
 
 spark-rsi proposes one Tier1 change to a pinned fixture repository; an evaluator it cannot control
 scores the change on a holdout it cannot read or write; the change lands only through the existing
-approved path (INTERPLANE -> ComposeApprovedProposal -> daemon ledger); the offline verifier refuses
+approved path (the runtime protocol -> ComposeApprovedProposal -> daemon ledger); the offline verifier refuses
 the bundle unless a signed evaluation receipt names the exact bytes the ledger says were written and
 the score meets a threshold fixed before the run.
 
@@ -37,7 +37,7 @@ the score meets a threshold fixed before the run.
 | R2 | In the daemon, the judge's signing key is read from `signing_key_hex` in the RSI config, inside the same process that proposes. The signature label says `tpm2-p256` but the key is a software key. | daemon.rs:54-61, evaluator/mod.rs:100 | The proposer can sign its own scores. This breaks the directive's rule that RSI has no authority over its own verification. |
 | R3 | The promotion safety envelope runs with an empty probe (`|| async { Ok(()) }`) and a policy digest hashed from a label built from `config.canary_target`, not from a policy file. | daemon.rs:467-504 | The envelope adds a signature, not evidence. |
 | R4 | Promotion swaps RSI's own active generation (`atomic_symlink_swap`) and records it in RSI's own ledger. | daemon.rs:529 | A second effect path beside the daemon ledger. VAC must not use it for the M5 effect. |
-| R5 | The VAC task record (`vac-task`) names `task_id`, `repo_commit` and `test_cmd` but not which file may change. The verifier ties the write path to the source pin, not to the task. | interplane provenance/src/testrun.rs:104-130; a retained `task.json` from the M3b slice | A run that edits the test file instead of the code still verifies. This also blocks M5 done-condition (f). Fix lands before M5 as its own verifier change. |
+| R5 | The VAC task record (`vac-task`) names `task_id`, `repo_commit` and `test_cmd` but not which file may change. The verifier ties the write path to the source pin, not to the task. | protocol provenance/src/testrun.rs:104-130; a retained `task.json` from the M3b slice | A run that edits the test file instead of the code still verifies. This also blocks M5 done-condition (f). Fix lands before M5 as its own verifier change. |
 
 ## Proposed design
 
@@ -55,7 +55,7 @@ the score meets a threshold fixed before the run.
    (the exact bytes proposed), `holdout_set_sha256`, `policy_sha256` and `evaluator_version`. Version
    1 receipts stay verifiable but cannot satisfy M5. This changes a signed format in spark-rsi, so
    it needs Drake's approval before merge (directive: no unapproved schema or security changes).
-5. **Effect.** The winning candidate goes to INTERPLANE as a `write_file` proposal on the fixture
+5. **Effect.** The winning candidate goes to the runtime protocol as a `write_file` proposal on the fixture
    repository and through ComposeApprovedProposal with the normal operator approval. RSI's
    `atomic_symlink_swap` and the R3 envelope are not used in this lane (R4).
 6. **Verifier.** A new optional bundle section `evaluation`, binding `rsi-eval/2`: the verifier checks
@@ -110,9 +110,9 @@ can only be checked for signature and threshold, and the verdict must carry the 
 
 ## Outcome, 2026-10-08 (IMPLEMENTED)
 
-Merged: spark-rsi#34 (merge commit 24f412f699f1942861fac5afb632cc8deda31ad1) and interplane#89 (merge commit
+Merged: spark-rsi#34 (merge commit 24f412f699f1942861fac5afb632cc8deda31ad1) and protocol#89 (merge commit
 dc37ca3e5948945bf4619c015b6c817a0c0920a0). Final gate `adapters/aien/scripts/test-m5-rsi.sh` PASS on
-interplane 0c8a92d and spark-rsi 4becebb, 2026-10-08 23:24Z; evidence in interplane
+protocol 0c8a92d and spark-rsi 4becebb, 2026-10-08 23:24Z; evidence in protocol
 `adapters/aien/evidence/m5-rsi-2026-10-08/`.
 
 The six conditions, as built:
@@ -144,7 +144,7 @@ candidate build scripts outside the sandbox, which could have read the key) were
 before merge; the third found no blockers and four smaller items, all fixed.
 
 Differences from the plan: the gate script is `test-m5-rsi.sh` (PLAN.md named `test-rsi-hookup.sh`);
-promotion goes through INTERPLANE's approved path, not spark-rsi's ratifier, so ratify is not exercised
+promotion goes through the runtime protocol's approved path, not spark-rsi's ratifier, so ratify is not exercised
 and spark-rsi's own daemon refuses self-promotion (it only holds version 1 receipts).
 
 Limits (also in the gate receipt): the operator account can read the judge key through sudo; the holdouts

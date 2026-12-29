@@ -13,7 +13,7 @@ aien-sovereign-core = "0c1d249f2d119c7c2d726a2d252dc913e6185d28"
 aien-protocols = "7ac6facb630ca7e9a6ab4125b292203fe2bb6687"
 aien-architecture = "c5d80978c7a22cc039e67def9745cede5010f388"
 physics = "6d7cf0d4d8eb2cda7b512100ff6058e25dbb3ddf"
-interplane = "58c5198a17b94bd8830305e81d3a82a369ee3bd4"
+protocol = "58c5198a17b94bd8830305e81d3a82a369ee3bd4"
 
 # Contracts are pinned to the revisions the candidate code consumes (aien-sovereign-core Cargo.lock,
 # git dependencies). Both repos are archived; their HEADs (crumb-spec 10b825133580f7a4388ce78aca64b5db52c5d35b,
