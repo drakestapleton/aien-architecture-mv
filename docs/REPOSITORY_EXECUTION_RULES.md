@@ -134,14 +134,11 @@ If an approved development command is incorrectly blocked, report the exact fail
 
 Use small, logically isolated commits.
 
-Required commit trailers, when attribution accurately reflects the contributors:
+End commit messages and pull request descriptions with exactly: `Atlas, at the direction of Drake Stapleton`.
 
-`Co-authored-by: Drake Stapleton <drake@aienos.com>`
-`Co-Authored-By: Claude Fable 5.1 <noreply@anthropic.com>`
+Do not credit AI models, agents or their makers.
 
 Do not invent contributors or misrepresent authorship.
-
-Required PR footer: 🤖 Generated with [Claude Code](https://claude.com/claude-code)
 
 Every PR must reference its issue, describe its implementation, identify verification performed, and disclose limitations.
 
